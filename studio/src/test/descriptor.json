@@ -1,0 +1,868 @@
+{
+ "formato": "langchain-seif.project-descriptor.v2",
+ "projeto": {
+  "id": "lcs:exemplo/project/exemplo",
+  "ref": "project:lcs:exemplo",
+  "nome": "exemplo",
+  "formato_versao": 1,
+  "seif_habilitado": false
+ },
+ "tipo": "unitario",
+ "membros": [],
+ "destinos": [],
+ "equipes": [
+  {
+   "id": "lcs:exemplo/team/atendimento",
+   "db_id": 1,
+   "nome": "atendimento",
+   "consumers": [
+    {
+     "id": "lcs:exemplo/agent/atendimento:atendimento",
+     "db_id": 1,
+     "agente": "atendente",
+     "consumer_id": "atendimento",
+     "objetivos": [
+      {
+       "id": "lcs:exemplo/objective/atendimento:atendimento:responder",
+       "db_id": 1,
+       "nome": "responder"
+      }
+     ]
+    }
+   ],
+   "preflight": {
+    "status": "READY_WITH_UNKNOWNS",
+    "agentes": [
+     {
+      "agente": "atendente",
+      "status": "READY_WITH_UNKNOWNS"
+     }
+    ]
+   }
+  }
+ ],
+ "aceites": {
+  "pendentes": [
+   "views/auditoria.view.yaml"
+  ]
+ },
+ "tools": {
+  "total": 4,
+  "liberado": 3,
+  "quarentena": 1,
+  "bloqueado": 0,
+  "obsoletas": 0,
+  "nao_classificadas": 0
+ },
+ "releases": [],
+ "pendente": [
+  {
+   "tipo": "aceite",
+   "ref": "views/auditoria.view.yaml",
+   "motivo": "arquivo de segurança sem aceite local"
+  },
+  {
+   "tipo": "preflight",
+   "ref": "atendimento/atendente",
+   "motivo": "READY_WITH_UNKNOWNS"
+  },
+  {
+   "tipo": "liberacao",
+   "ref": "tools",
+   "motivo": "1 tools em quarentena"
+  }
+ ],
+ "unknowns": [],
+ "views": [
+  {
+   "arquivo": "views/auditoria.view.yaml",
+   "id": "auditoria",
+   "versao": 1,
+   "titulo": "Auditoria com evidências",
+   "valida": true,
+   "codigos": [],
+   "digest": "sha256:1690a0b4259f6f18f08ab2c87ac32b983d761bdf8871f605b0b61464c5fcad26",
+   "aceite_local": true,
+   "manifesto": {
+    "schema": "seif.view.v1",
+    "id": "auditoria",
+    "version": 1,
+    "title": "Auditoria com evidências",
+    "compat": {
+     "renderer": "1.0.0",
+     "components": {
+      "resource-graph": "1.0.0",
+      "table": "1.0.0",
+      "text": "1.0.0"
+     }
+    },
+    "project": {
+     "ref": "project:lcs:exemplo"
+    },
+    "sources": {
+     "grafo": {
+      "type": "langchain-seif.project-graph.v2",
+      "binding": "exemplo-lcs"
+     },
+     "descritor": {
+      "type": "langchain-seif.project-descriptor.v2",
+      "binding": "exemplo-lcs"
+     }
+    },
+    "views": [
+     {
+      "id": "principal",
+      "title": "Principal",
+      "layout": {
+       "columns": 24,
+       "items": [
+        {
+         "panel": "grafo-da-equipe",
+         "col": 0,
+         "row": 0,
+         "width": 14,
+         "height": 8
+        },
+        {
+         "panel": "equipes",
+         "col": 14,
+         "row": 0,
+         "width": 10,
+         "height": 8
+        },
+        {
+         "panel": "nota",
+         "col": 0,
+         "row": 8,
+         "width": 24,
+         "height": 2
+        }
+       ]
+      }
+     }
+    ],
+    "panels": [
+     {
+      "id": "grafo-da-equipe",
+      "title": "Equipe e agentes",
+      "component": "resource-graph",
+      "version": "1.0.0",
+      "source": "grafo",
+      "output": "graph",
+      "options": {
+       "layout": "layered"
+      }
+     },
+     {
+      "id": "equipes",
+      "title": "Equipes",
+      "component": "table",
+      "version": "1.0.0",
+      "source": "descritor",
+      "output": "teams",
+      "options": {
+       "columns": [
+        {
+         "field": "nome",
+         "label": "Equipe"
+        }
+       ]
+      }
+     },
+     {
+      "id": "nota",
+      "component": "text",
+      "version": "1.0.0",
+      "options": {
+       "content": "Leitura do projeto de exemplo."
+      }
+     }
+    ],
+    "exposure": {
+     "evidence": "summary"
+    }
+   }
+  },
+  {
+   "arquivo": "views/visao-geral.view.yaml",
+   "id": "visao-geral",
+   "versao": 1,
+   "titulo": "Visão geral do atendimento",
+   "valida": true,
+   "codigos": [],
+   "digest": "sha256:1e49cfe53614c49ca8fc1796b5394886df111ccdbb5fc4a2617b3185be700b9f",
+   "aceite_local": false,
+   "manifesto": {
+    "schema": "seif.view.v1",
+    "id": "visao-geral",
+    "version": 1,
+    "title": "Visão geral do atendimento",
+    "compat": {
+     "renderer": "1.0.0",
+     "components": {
+      "resource-graph": "1.0.0",
+      "table": "1.0.0",
+      "text": "1.0.0"
+     }
+    },
+    "project": {
+     "ref": "project:lcs:exemplo"
+    },
+    "sources": {
+     "grafo": {
+      "type": "langchain-seif.project-graph.v2",
+      "binding": "exemplo-lcs"
+     },
+     "descritor": {
+      "type": "langchain-seif.project-descriptor.v2",
+      "binding": "exemplo-lcs"
+     }
+    },
+    "views": [
+     {
+      "id": "principal",
+      "title": "Principal",
+      "layout": {
+       "columns": 24,
+       "items": [
+        {
+         "panel": "grafo-da-equipe",
+         "col": 0,
+         "row": 0,
+         "width": 14,
+         "height": 8
+        },
+        {
+         "panel": "equipes",
+         "col": 14,
+         "row": 0,
+         "width": 10,
+         "height": 8
+        },
+        {
+         "panel": "nota",
+         "col": 0,
+         "row": 8,
+         "width": 24,
+         "height": 2
+        }
+       ]
+      }
+     }
+    ],
+    "panels": [
+     {
+      "id": "grafo-da-equipe",
+      "title": "Equipe e agentes",
+      "component": "resource-graph",
+      "version": "1.0.0",
+      "source": "grafo",
+      "output": "graph",
+      "options": {
+       "layout": "layered"
+      }
+     },
+     {
+      "id": "equipes",
+      "title": "Equipes",
+      "component": "table",
+      "version": "1.0.0",
+      "source": "descritor",
+      "output": "teams",
+      "options": {
+       "columns": [
+        {
+         "field": "nome",
+         "label": "Equipe"
+        }
+       ]
+      }
+     },
+     {
+      "id": "nota",
+      "component": "text",
+      "version": "1.0.0",
+      "options": {
+       "content": "Leitura do projeto de exemplo."
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "operations": [
+  {
+   "id": "projeto.descritor.ler",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator",
+    "observer"
+   ],
+   "availability": "available",
+   "surface": "GET /api/projeto/descritor"
+  },
+  {
+   "id": "projeto.grafo.ler",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator",
+    "observer"
+   ],
+   "availability": "available",
+   "surface": "GET /api/projeto/grafo"
+  },
+  {
+   "id": "execucao.listar",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator",
+    "observer"
+   ],
+   "availability": "available",
+   "surface": "GET /api/execucoes"
+  },
+  {
+   "id": "execucao.ler",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator",
+    "observer"
+   ],
+   "availability": "available",
+   "surface": "GET /api/execucoes/{execucao_id}"
+  },
+  {
+   "id": "view.salvar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/projeto/views/{view_id}"
+  },
+  {
+   "id": "view.pacote.ler",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator",
+    "observer"
+   ],
+   "availability": "available",
+   "surface": "GET /api/projeto/views/pacote"
+  },
+  {
+   "id": "view.pacote.exportar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto views exportar"
+  },
+  {
+   "id": "aprovacao.listar",
+   "effect": "read",
+   "gate": "approver",
+   "roles": [
+    "consumer",
+    "observer",
+    "approver"
+   ],
+   "availability": "available",
+   "surface": "GET /api/aprovacoes"
+  },
+  {
+   "id": "aprovacao.ler",
+   "effect": "read",
+   "gate": "approver",
+   "roles": [
+    "consumer",
+    "observer",
+    "approver"
+   ],
+   "availability": "available",
+   "surface": "GET /api/aprovacoes/{aprovacao_id}"
+  },
+  {
+   "id": "aprovacao.decidir",
+   "effect": "approve",
+   "gate": "approver",
+   "roles": [
+    "approver"
+   ],
+   "availability": "available",
+   "surface": "POST /api/aprovacoes/{aprovacao_id}/decidir"
+  },
+  {
+   "id": "categoria.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/categorias"
+  },
+  {
+   "id": "subgrupo.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/subgrupos"
+  },
+  {
+   "id": "comando.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/comandos"
+  },
+  {
+   "id": "comando.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/comandos/{comando_id}"
+  },
+  {
+   "id": "relacao.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/relacoes"
+  },
+  {
+   "id": "equipe.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/equipes"
+  },
+  {
+   "id": "equipe.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/equipes/{equipe_id}"
+  },
+  {
+   "id": "equipe.comando.associar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/equipes/{equipe_id}/comandos/{comando_id}"
+  },
+  {
+   "id": "equipe.comando.desassociar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "DELETE /api/equipes/{equipe_id}/comandos/{comando_id}"
+  },
+  {
+   "id": "grupo.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/grupos"
+  },
+  {
+   "id": "agente.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/agentes"
+  },
+  {
+   "id": "objetivo.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/agentes/{agente_id}/objetivos"
+  },
+  {
+   "id": "objetivo.comando.associar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/objetivos/{objetivo_id}/comandos"
+  },
+  {
+   "id": "capacidade.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/capacidades"
+  },
+  {
+   "id": "agente.capacidade.associar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/agentes/{agente_id}/capacidades"
+  },
+  {
+   "id": "invariante.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/invariantes"
+  },
+  {
+   "id": "equipe.invariante.associar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/equipes/{equipe_id}/invariantes"
+  },
+  {
+   "id": "comando.classificar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PATCH /api/comandos/{comando_id}"
+  },
+  {
+   "id": "fonte.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/fontes"
+  },
+  {
+   "id": "fonte.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PATCH /api/fontes/{fonte_id}"
+  },
+  {
+   "id": "fonte.importar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/fontes/{fonte_id}/importar"
+  },
+  {
+   "id": "toolkit.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/toolkits"
+  },
+  {
+   "id": "toolkit.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/toolkits/{toolkit_id}"
+  },
+  {
+   "id": "toolkit.excluir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "DELETE /api/toolkits/{toolkit_id}"
+  },
+  {
+   "id": "equipe.toolkit.associar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/equipes/{equipe_id}/toolkits"
+  },
+  {
+   "id": "equipe.toolkit.substituir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/equipes/{equipe_id}/toolkits"
+  },
+  {
+   "id": "perfil.criar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/perfis"
+  },
+  {
+   "id": "perfil.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/perfis/{perfil_id}"
+  },
+  {
+   "id": "perfil.excluir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "DELETE /api/perfis/{perfil_id}"
+  },
+  {
+   "id": "objetivo.perfil.definir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/objetivos/{objetivo_id}/perfil"
+  },
+  {
+   "id": "ligacao.definir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/ligacoes/{capacidade}"
+  },
+  {
+   "id": "ligacao.remover",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "DELETE /api/ligacoes/{capacidade}"
+  },
+  {
+   "id": "fluxo.salvar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/fluxos/{fluxo_id}"
+  },
+  {
+   "id": "fluxo.remover",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "DELETE /api/fluxos/{fluxo_id}"
+  },
+  {
+   "id": "equipe.pacote.exportar",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "GET /api/equipes/{equipe_id}/pacote"
+  },
+  {
+   "id": "equipe.pacote.importar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "POST /api/equipes/pacote"
+  },
+  {
+   "id": "equipe.vocabulario.atualizar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "PUT /api/equipes/{equipe_id}/vocabulario"
+  },
+  {
+   "id": "projeto.diff",
+   "effect": "read",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto diff"
+  },
+  {
+   "id": "projeto.reconstruir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto reconstruir"
+  },
+  {
+   "id": "projeto.aceitar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto aceitar"
+  },
+  {
+   "id": "projeto.liberar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto liberar"
+  },
+  {
+   "id": "projeto.aprovador.adicionar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto aprovador adicionar"
+  },
+  {
+   "id": "projeto.token.gerar",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif projeto token gerar"
+  },
+  {
+   "id": "release.construir",
+   "effect": "write_local",
+   "gate": "operator",
+   "roles": [
+    "operator"
+   ],
+   "availability": "available",
+   "surface": "langchain-seif release construir"
+  },
+  {
+   "id": "release.verificar",
+   "effect": "read",
+   "gate": "none",
+   "roles": [],
+   "availability": "available",
+   "surface": "langchain-seif release verificar"
+  },
+  {
+   "id": "release.ancora",
+   "effect": "read",
+   "gate": "none",
+   "roles": [],
+   "availability": "available",
+   "surface": "langchain-seif release ancora"
+  },
+  {
+   "id": "execucao.verificar",
+   "effect": "read",
+   "gate": "none",
+   "roles": [],
+   "availability": "available",
+   "surface": "langchain-seif execucao verificar"
+  }
+ ]
+}

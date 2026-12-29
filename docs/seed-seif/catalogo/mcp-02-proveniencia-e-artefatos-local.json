@@ -1,0 +1,73 @@
+{
+  "NOS": [
+    {
+      "id": "provenance_sign",
+      "label": "provenance_sign",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Assinatura Ed25519 local, grava frame em .seif/evidence/.",
+      "flags": "seif sign",
+      "sub": [],
+      "parent": "cat:mcp:prov",
+      "categoria": "cat:mcp:prov",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    },
+    {
+      "id": "provenance_verify",
+      "label": "provenance_verify",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Recomputa hash, checa assinatura, re-deriva evidence_id.",
+      "flags": "seif verify",
+      "sub": [],
+      "parent": "cat:mcp:prov",
+      "categoria": "cat:mcp:prov",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    },
+    {
+      "id": "artifact_read",
+      "label": "artifact_read",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Leitura de envelope .seif: frontmatter + body.",
+      "flags": "seif artifact read",
+      "sub": [],
+      "parent": "cat:mcp:prov",
+      "categoria": "cat:mcp:prov",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    },
+    {
+      "id": "artifact_validate",
+      "label": "artifact_validate",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Validação estrutural de artefato .seif.",
+      "flags": "seif schema validate",
+      "sub": [],
+      "parent": "cat:mcp:prov",
+      "categoria": "cat:mcp:prov",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    }
+  ],
+  "ARISTAS": []
+}

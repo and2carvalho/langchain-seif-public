@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/spatial-profile/context-entry-v1.schema.json",
+  "title": "seif.context-entry.v1",
+  "description": "The single governed context envelope delivered to a spatially situated subject.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "subject", "profile", "classification_ceiling", "governing", "explorable", "explanation", "delivery", "excluded", "unknowns"],
+  "properties": {
+    "schema": {"const": "seif.context-entry.v1"},
+    "subject": {"$ref": "https://seifprotocol.com/schema/experiments/perspective/perspective-v1.schema.json#/$defs/Subject"},
+    "profile": {"$ref": "common.schema.json#/$defs/Digest"},
+    "classification_ceiling": {"$ref": "common.schema.json#/$defs/Classification"},
+    "governing": {"$ref": "#/$defs/Governing"},
+    "explorable": {"$ref": "#/$defs/Explorable"},
+    "explanation": {"type": "array", "items": {"$ref": "#/$defs/Explanation"}},
+    "delivery": {"$ref": "#/$defs/Delivery"},
+    "excluded": {"$ref": "#/$defs/Excluded"},
+    "unknowns": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/Unknown"}}
+  },
+  "$defs": {
+    "Governing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active_cycle", "ratified_decisions", "invariants", "memory_index", "open_pending", "journal_recent"],
+      "properties": {
+        "active_cycle": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "ratified_decisions": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "invariants": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "memory_index": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "open_pending": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "journal_recent": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ClassifiedItem"}},
+        "skills": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/SkillItem"}}
+      }
+    },
+    "Explorable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verbs", "scope", "order"],
+      "properties": {
+        "verbs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["graph", "inspect", "gov-search", "memory-query", "read-artifact"]}},
+        "scope": {"$ref": "common.schema.json#/$defs/Scope"},
+        "order": {"const": "logical-distance-ascending"}
+      }
+    },
+    "Explanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item", "chain"],
+      "properties": {
+        "item": {"$ref": "common.schema.json#/$defs/Ref"},
+        "chain": {"$ref": "#/$defs/Chain"}
+      }
+    },
+    "Chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "eligible", "required", "selected", "ordered", "delivered"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "eligible": {"type": "boolean"},
+        "required": {"type": "boolean"},
+        "selected": {"type": "boolean"},
+        "ordered": {"type": "boolean"},
+        "delivered": {"type": "boolean"}
+      }
+    },
+    "Delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivered_at", "digest"],
+      "properties": {
+        "delivered_at": {"$ref": "common.schema.json#/$defs/UtcTimestamp"},
+        "digest": {"$ref": "common.schema.json#/$defs/Digest"}
+      }
+    },
+    "ExcludedClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "classification"],
+      "properties": {
+        "ref": {"$ref": "common.schema.json#/$defs/Ref"},
+        "classification": {"$ref": "common.schema.json#/$defs/Classification"}
+      }
+    },
+    "Excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "outside_scope", "no_grant"],
+      "properties": {
+        "classification": {"type": "array", "items": {"$ref": "#/$defs/ExcludedClassification"}},
+        "outside_scope": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/Ref"}},
+        "no_grant": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/Ref"}},
+        "skills": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/ExcludedSkill"}}
+      }
+    }
+  }
+}

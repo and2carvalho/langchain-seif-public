@@ -1,0 +1,25 @@
+# Fluxo de ancoragem de exemplo (comportamento padrão, enxuto e editável).
+# Nenhum passo é obrigatório: ajuste ou apague. Edições exigem aceite local
+# (`langchain-seif projeto aceitar fluxos/ancoragem.yaml`) e, em release, pin sha256.
+id: ancoragem
+passos:
+  - id: verificar-store
+    tipo: verificacao
+    verifica: {existe: ".seif"}
+    em_sucesso: governanca
+    em_falha: verificar-lite
+  - id: governanca
+    capacidade: ler_regras_de_governanca
+    grava_em: regras
+    em_sucesso: fim
+  - id: verificar-lite
+    tipo: verificacao
+    verifica: {existe: ".seif-lite"}
+    em_sucesso: estrutura
+    em_falha: propor
+  - id: estrutura
+    capacidade: garantir_estrutura
+    em_sucesso: fim
+  - id: propor
+    capacidade: propor_init
+    em_sucesso: fim

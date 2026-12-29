@@ -1,0 +1,239 @@
+{
+  "NOS": [
+    {
+      "id": "seif init [path]",
+      "label": "seif init [path]",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Scaffolds um workspace SEIF-WORKSPACE-v2 (workspace.seif.json, .seif/{memory,modules,cycles,seeds}, .seif/config.json). Dentro de contêiner v2 existente grava .seif-pointer.json.",
+      "flags": "--force, --lite, --standalone, --workspace, --title, --no-agents, --force-register-context, --wire, --force-member-store",
+      "sub": [
+        {
+          "name": "--force",
+          "desc": "Prossegue mesmo que .seif/ ou workspace.seif.json já existem (não sobrescreve identidade)."
+        },
+        {
+          "name": "--lite",
+          "desc": "Cria layout mínimo SEIF Lite (.seif-lite/) sem loja de objetos nem assinatura."
+        },
+        {
+          "name": "--standalone",
+          "desc": "Cria workspace independente mesmo que [path] esteja dentro de um contêiner v2 pai."
+        },
+        {
+          "name": "--workspace",
+          "desc": "Marca explicitamente como Workspace soberano (padrão para fontes Git não marcadas)."
+        },
+        {
+          "name": "--wire",
+          "desc": "Fia um host de IA (claude-code, cursor, gemini, grok, generic) para o agente bootar SEIF automaticamente."
+        },
+        {
+          "name": "--force-member-store",
+          "desc": "Cria workspace num diretório que outro workspace declara como membro, tornando-o independente do guarda-chuva."
+        }
+      ],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif status",
+      "label": "seif status",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Probe de runtime (contagens, estado).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif doctor",
+      "label": "seif doctor",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Doctor / diagnóstico.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif orient",
+      "label": "seif orient",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Orientação convention-first do workspace — sem IDs requeridos.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif memory query",
+      "label": "seif memory query",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Recall the most relevant memories + absorbed knowledge for a query [free, local]",
+      "flags": "--embed-model, --include-deprecated, --json, --no-knowledge, --semantic, --top, --workspace",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif memory propose",
+      "label": "seif memory propose",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Propose a memory for owner review (autonomous-memory curation) [free, local]",
+      "flags": "--by, --content, --description, --json, --name, --text, --workspace",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif workspace kind",
+      "label": "seif workspace kind",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Classifica o diretório como none, lite, full ou member lendo só marcadores locais; não grava arquivos nem usa rede.",
+      "flags": "--path, --json",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "cli"
+    },
+    {
+      "id": "seif key <generate|show>",
+      "label": "seif key <generate|show>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Gera/exibe chave de assinatura Ed25519 em ~/.seif/keys/ (host tier, nunca dentro de .seif/).",
+      "flags": "--force, --output, --json",
+      "sub": [
+        {
+          "name": "generate",
+          "desc": "Gera novo par de chaves Ed25519 para assinatura de artefatos."
+        },
+        {
+          "name": "show",
+          "desc": "Exibe a chave pública já gerada."
+        },
+        {
+          "name": "--force",
+          "desc": "Sobrescreve chave existente."
+        },
+        {
+          "name": "--output",
+          "desc": "Caminho de saída para a chave."
+        },
+        {
+          "name": "--json",
+          "desc": "Emite saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif stamp <file>",
+      "label": "seif stamp <file>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Deferido (Phase B). Fila submissão OpenTimestamps via endpoint /v1/ots/submit do engine — endpoint não implementado. Sai com erro não-zero propositalmente.",
+      "flags": "--json",
+      "sub": [
+        {
+          "name": "--json",
+          "desc": "Saída em JSON (quando implementado)."
+        }
+      ],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": true,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif stamp",
+      "label": "seif stamp",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Deferido (Phase B): não faz nada útil, sai com erro.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:exemplo",
+      "categoria": "cat:cli:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": true,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif init [path]",
+      "to": "seif status",
+      "label": "inicializa -> confere",
+      "arrows": "to"
+    },
+    {
+      "from": "seif key <generate|show>",
+      "to": "seif stamp <file>",
+      "label": "chave -> assinatura",
+      "arrows": "to"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "versao_formato": 1,
+  "digest": "sha256:e31a8665f777fcb2f4a6251e7b51aaa00a58eb35485507e64d735e7b74610c26",
+  "projeto": "exemplo",
+  "equipe": "atendimento",
+  "fontes": [],
+  "toolkits": [],
+  "policy_digest": "sha256:96b21589c29ff4c25cc595609cdd7a3dd7482397ffe5e4fc56e9655e84306810",
+  "adaptadores": {
+    "contexto": "pasta",
+    "auditoria": "arquivo",
+    "transporte": "memoria",
+    "skills": "pasta"
+  },
+  "observabilidade": {
+    "provedor": "nenhum",
+    "projeto": null,
+    "chaves_env": [],
+    "registrar_conteudo": false
+  },
+  "ambientes": [],
+  "tools": [],
+  "skills": [],
+  "grafos": [],
+  "fluxos": [],
+  "artefatos": [],
+  "runtime": {
+    "langchain_seif": "0.1.0",
+    "langchain": "1.5.2",
+    "langgraph": "1.2.25",
+    "seif": "não detectado",
+    "seif_cli": "desconhecido",
+    "seif_engine": "desconhecido"
+  },
+  "extensoes": {
+    "release": {
+      "x-vetor": {
+        "texto": "ação <>&",
+        "": "bmp",
+        "😀": "astral",
+        "numeros": [
+          0,
+          -9007199254740991,
+          9007199254740991
+        ]
+      }
+    },
+    "tool": {
+      "registrar_nota": {
+        "x-exemplo": {
+          "rotulo": "escrita"
+        }
+      }
+    },
+    "consumer": {},
+    "equipe": {}
+  }
+}

@@ -1,0 +1,3 @@
+id: verificar
+passos:
+  - {id: saude, capacidade: verificar_saude, grava_em: saude}

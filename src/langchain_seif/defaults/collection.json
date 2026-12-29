@@ -1,0 +1,100 @@
+{
+  "protocol": "LANGCHAIN-SEIF-DEFAULTS-v1",
+  "collection_id": "seif-generic-defaults",
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "seif-asset-promotion",
+      "kind": "skill",
+      "origin": {
+        "system": "seif",
+        "workspace_id": "ws_aee60aa36856ae20",
+        "asset_id": "seif-asset-promotion",
+        "source_path": "seif://workspace/ws_aee60aa36856ae20/asset/seif-asset-promotion",
+        "version_digest": "sha256:228ca28d76c44c9e2f83069ee89a7a01937226672cd469db0fedcd92ac155619"
+      },
+      "version": "sha256:228ca28d76c44c9e2f83069ee89a7a01937226672cd469db0fedcd92ac155619",
+      "digest": "sha256:51e23dd2d73302f290bb41e437e5a6eeeed02b5b252f0d2b996b761cd4743e05",
+      "license": "MIT",
+      "classification": "INTERNAL",
+      "promotion": {
+        "decision_id": "decision-2026-12-05-promote-hotfix-team",
+        "decision_digest": "sha256:0c6568ff55ec33222912a5ecdb0460cb79e6f82621294c3de6d2418e1e32b174",
+        "environment": "live",
+        "label": "production"
+      },
+      "package_path": "assets/skills/seif-asset-promotion",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "sha256:6e934c6d79c7d287cc841aae4fb14725fae8eea9b0554b2ec40a778d118fdd35",
+          "size": 2797
+        },
+        {
+          "path": "scripts/promote-ratified-assets.py",
+          "sha256": "sha256:a21bb07dfccba87681a050cee6c9bcd0298d4238634db555480245d87ff745d0",
+          "size": 6329
+        }
+      ]
+    },
+    {
+      "id": "seif-context-cascade",
+      "kind": "skill",
+      "origin": {
+        "system": "seif",
+        "workspace_id": "ws_aee60aa36856ae20",
+        "asset_id": "seif-context-cascade",
+        "source_path": "seif://workspace/ws_aee60aa36856ae20/asset/seif-context-cascade",
+        "version_digest": "sha256:1622f5dd9db1d6c09fe49d3461c0f2475f90839bb10b53d266b986c8b3739ce2"
+      },
+      "version": "sha256:1622f5dd9db1d6c09fe49d3461c0f2475f90839bb10b53d266b986c8b3739ce2",
+      "digest": "sha256:5dece8d861d660c9d20fcb36114e5210d8fee650091151cf7121e19189c64e1e",
+      "license": "MIT",
+      "classification": "INTERNAL",
+      "promotion": {
+        "decision_id": "decision-2026-12-05-promote-context-cascade-skills",
+        "decision_digest": "sha256:72c1f9f9b6982e66ca0f7834f0d0aa2e7dd72854d16339c92f58bbec8dacac13",
+        "environment": "live",
+        "label": "production"
+      },
+      "package_path": "assets/skills/seif-context-cascade",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "sha256:5778f75c36ecfb49338bacf98318350baf7495f7474b77e9bde6b55d1c8b5614",
+          "size": 3831
+        }
+      ]
+    },
+    {
+      "id": "seif-headless-browser",
+      "kind": "skill",
+      "origin": {
+        "system": "seif",
+        "workspace_id": "ws_aee60aa36856ae20",
+        "asset_id": "seif-headless-browser",
+        "source_path": "seif://workspace/ws_aee60aa36856ae20/asset/seif-headless-browser",
+        "version_digest": "sha256:0969013f852df4e5dc612a55058ff10afd7f670f347ec0fdde1b027e29aa3152"
+      },
+      "version": "sha256:0969013f852df4e5dc612a55058ff10afd7f670f347ec0fdde1b027e29aa3152",
+      "digest": "sha256:ae97fce56b42c8618748fb7b579a091ca6497936ec17a371519ca79923328ee2",
+      "license": "MIT",
+      "classification": "INTERNAL",
+      "promotion": {
+        "decision_id": "decision-2026-12-05-promote-guru-skills",
+        "decision_digest": "sha256:55969c8e7add87fda9e859cd0bca35a2449c03f5a851be37e99c84f8281c6b69",
+        "environment": "live",
+        "label": "production"
+      },
+      "package_path": "assets/skills/seif-headless-browser",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "sha256:b20b55ba9e5572f783ae9586dcb2f50675bb5951c4031fc73c333b497c805918",
+          "size": 1652
+        }
+      ]
+    }
+  ],
+  "digest": "sha256:0a8f14f6ee6aa6a1c5ccd0d4f33d03899b4b0cf026d9f8b42dafcd2a4e1c0824"
+}

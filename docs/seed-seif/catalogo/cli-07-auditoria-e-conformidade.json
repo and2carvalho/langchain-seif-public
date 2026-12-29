@@ -1,0 +1,311 @@
+{
+  "NOS": [
+    {
+      "id": "seif audit-coherence",
+      "label": "seif audit-coherence",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Reporta coerência do workspace (local, free). --signed = envelope pago mediado por engine.",
+      "flags": "--signed",
+      "sub": [
+        {
+          "name": "--signed",
+          "desc": "Usa envelope pago mediado pelo engine."
+        }
+      ],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif audit-cross-refs",
+      "label": "seif audit-cross-refs",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Audita integridade de arestas decisão↔ciclo (c260 D8): cycle_ref ↔ cycle.decisions[].",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif audit-discipline",
+      "label": "seif audit-discipline",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Reporta Write/Edit observado em subdiretórios reservados de .seif/ (log de auditoria s83 t3).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif audit-layout",
+      "label": "seif audit-layout",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Audita layout de filesystem canônico por papel para este host (M10 c273 Wave 10).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif gate <check>",
+      "label": "seif gate <check>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Gates de disciplina IA: detecção de escrita shell + escaneamento de classificação. Porta do seif.plugins.core.enforcement do Python (mesmos regexes, mensagens de remediação, contrato de exit code). Saída --json. Destinado a CI e hooks bash (PreToolUse).",
+      "flags": "--json",
+      "sub": [
+        {
+          "name": "--json",
+          "desc": "Emite resultado em JSON."
+        }
+      ],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif tier",
+      "label": "seif tier",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "INV-VERIFICATION-DEPTH: classifica artefato em 4 profundidades de verificação. Exit 0 = profundidade máxima verificada; exit 1 = qualquer FAILED; exit 2 = artefato malformado.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif schema list",
+      "label": "seif schema list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List first-class artifact types in the pinned registry",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif schema show",
+      "label": "seif schema show",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show pinned schema release and canonicalization rules",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif schema validate",
+      "label": "seif schema validate",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Validate artifact files against the pinned per-type schema",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif admin audit",
+      "label": "seif admin audit",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Audit workspace .seif/ integrity (read-only)",
+      "flags": "--json, --workspace",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif admin cycle audit-coherence",
+      "label": "seif admin cycle audit-coherence",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Report cycle-internal coherence (parent refs + per-track OPEN lock)",
+      "flags": "--json, --verbose, --workspace",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif admin parity",
+      "label": "seif admin parity",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "CLI × MCP × hooks parity matrix (read-only inventory)",
+      "flags": "--check, --markdown, --output",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif admin promotion convergence",
+      "label": "seif admin promotion convergence",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Inspect candidate promotion convergence (read-only)",
+      "flags": "--baseline, --delivery-evidence, --json, --promotion-target, --repository, --workspace",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif gate emit-block",
+      "label": "seif gate emit-block",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Print the canonical block message for a reserved .seif/<subdir>/ and exit 2",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif gate check",
+      "label": "seif gate check",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Roda o gate de disciplina (shell ou classificação) sobre um comando ou JSON da entrada padrão; saída 0 permite, 2 nega. Não grava.",
+      "flags": "--shell, --classification, --json, --file-path",
+      "sub": [],
+      "parent": "cat:cli:7",
+      "categoria": "cat:cli:7",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif audit-coherence",
+      "to": "seif audit-cross-refs",
+      "label": "coerência -> referências cruzadas",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif audit-discipline",
+      "to": "seif audit-layout",
+      "label": "disciplina -> layout",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

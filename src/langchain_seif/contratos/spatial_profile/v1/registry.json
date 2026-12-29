@@ -1,0 +1,15 @@
+{
+  "status": "candidate",
+  "spec": "seif-protocol/spec/core/spatial-profile.md",
+  "schemas": {
+    "common": "common.schema.json",
+    "spatial_profile": "spatial-profile-v1.schema.json",
+    "context_entry": "context-entry-v1.schema.json",
+    "session_lineage": "session-lineage-v1.schema.json"
+  },
+  "wire_schemas": {
+    "seif.spatial-profile.v1": "spatial-profile-v1.schema.json",
+    "seif.context-entry.v1": "context-entry-v1.schema.json",
+    "seif.session-lineage.v1": "session-lineage-v1.schema.json"
+  }
+}

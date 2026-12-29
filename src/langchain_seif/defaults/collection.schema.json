@@ -1,0 +1,275 @@
+{
+  "$defs": {
+    "DeclarativeTool": {
+      "additionalProperties": false,
+      "description": "A command description only. This schema deliberately has no executor field.",
+      "properties": {
+        "verb": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Verb",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "title": "Input Schema",
+          "type": "object"
+        },
+        "authorization": {
+          "const": "required",
+          "default": "required",
+          "title": "Authorization",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verb",
+        "description"
+      ],
+      "title": "DeclarativeTool",
+      "type": "object"
+    },
+    "DefaultFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "title": "DefaultFile",
+      "type": "object"
+    },
+    "DefaultItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "skill",
+            "context_policy",
+            "tool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/SeifOrigin"
+        },
+        "version": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "PUBLIC",
+            "INTERNAL"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "promotion": {
+          "$ref": "#/$defs/PromotionRecord"
+        },
+        "package_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Package Path"
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DefaultFile"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeclarativeTool"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "origin",
+        "version",
+        "digest",
+        "license",
+        "classification",
+        "promotion"
+      ],
+      "title": "DefaultItem",
+      "type": "object"
+    },
+    "PromotionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "decision_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Decision Digest",
+          "type": "string"
+        },
+        "environment": {
+          "const": "live",
+          "title": "Environment",
+          "type": "string"
+        },
+        "label": {
+          "const": "production",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "decision_digest",
+        "environment",
+        "label"
+      ],
+      "title": "PromotionRecord",
+      "type": "object"
+    },
+    "SeifOrigin": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "const": "seif",
+          "title": "System",
+          "type": "string"
+        },
+        "workspace_id": {
+          "pattern": "^ws_[a-z0-9]+$",
+          "title": "Workspace Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "source_path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Source Path",
+          "type": "string"
+        },
+        "version_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Version Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "workspace_id",
+        "asset_id",
+        "source_path",
+        "version_digest"
+      ],
+      "title": "SeifOrigin",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {
+      "const": "LANGCHAIN-SEIF-DEFAULTS-v1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "collection_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Collection Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Digest",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/DefaultItem"
+      },
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "protocol",
+    "collection_id",
+    "version",
+    "digest",
+    "items"
+  ],
+  "title": "DefaultsCollection",
+  "type": "object"
+}

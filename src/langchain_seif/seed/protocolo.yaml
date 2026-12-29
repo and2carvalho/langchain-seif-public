@@ -1,0 +1,16 @@
+# Contrato do protocolo SEIF: exemplo mínimo do pacote. O do projeto, com a origem e o
+# sha256 do manifesto de conformidade, é gerado pelo operador com
+# `langchain-seif protocolo sincronizar --de <contrato>` (arquivo protocolo.yaml na raiz).
+# Só liga metadado e comportamento opcional; nunca libera tool nem dispensa o aceite local.
+versao: 1
+fonte:
+  origem: exemplo do pacote
+superficies:
+- protocolo: SEIF-EVIDENCE-v1
+  estado: estavel
+  comportamentos: []
+- protocolo: SEIF-SKILL-v1
+  estado: candidata
+  perfil: agent-skills-dir/1
+  comportamentos:
+  - x-seif-digest

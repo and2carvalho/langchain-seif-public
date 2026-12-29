@@ -1,0 +1,14 @@
+.venv
+.env
+
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+.DS_Store
+
+.playwright-mcp.seif-pointer.json
+.playwright-mcp/

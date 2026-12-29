@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEIF CLI — Grafo Hierárquico por Granularidades</title>
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0b0f19; color: #e8eaf2; height: 100vh; overflow: hidden; }
+
+  /* ===== TOOLBAR ===== */
+  #toolbar { position: absolute; top: 10px; left: 10px; right: 10px; height: 56px; background: rgba(15, 21, 36, 0.94); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 0 14px; z-index: 60; box-shadow: 0 8px 32px rgba(0,0,0,0.35); }
+  #toolbar h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.4px; color: #9fd6ff; flex: 1; }
+  .btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
+  .btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); color: #fff; }
+  .btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  .btn.pill { border-radius: 20px; padding: 4px 14px; }
+  .btn.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+  .btn.danger:hover { background: rgba(239,68,68,0.25); color: #fff; }
+
+  /* ===== BREADCRUMB ===== */
+  #breadcrumb { position: absolute; top: 74px; left: 10px; right: 10px; height: 40px; background: rgba(15,21,36,0.85); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; display: flex; align-items: center; gap: 6px; padding: 0 14px; overflow-x: auto; z-index: 55; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .bc-step { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid transparent; color: #94a3b8; font-size: 12px; white-space: nowrap; }
+  .bc-step:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); color: #cbd5e1; }
+  .bc-step.active { background: rgba(30,78,139,0.25); border-color: rgba(99,102,241,0.5); color: #9fd6ff; font-weight: 700; }
+  .bc-arrow { color: #64748b; font-size: 10px; }
+  .bc-level { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-right: 4px; }
+  #bcReset { margin-left: auto; }
+
+  /* ===== LEGENDA ===== */
+  #legend { position: absolute; top: 122px; left: 10px; width: 250px; max-height: calc(100vh - 170px); overflow-y: auto; background: rgba(15,21,36,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; z-index: 50; font-size: 12px; color: #94a3b8; box-shadow: 0 8px 32px rgba(0,0,0,0.35); display: none; }
+  #legend.show { display: block; }
+  #legend h3 { font-size: 13px; color: #9fd6ff; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  .legend-item.big .legend-dot { width: 14px; height: 14px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ===== NETWORK ===== */
+  #net { width: 100%; height: calc(100vh - 122px); position: absolute; top: 122px; left: 0; }
+
+  /* ===== PANEL (27% da tela) ===== */
+  #panel { position: absolute; bottom: 0; left: 0; right: 0; height: 27%; background: rgba(15,21,36,0.94); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.08); border-radius: 12px 12px 0 0; padding: 16px; z-index: 55; overflow-y: auto; box-shadow: 0 -8px 32px rgba(0,0,0,0.4); display: none; }
+  #panel.show { display: block; }
+  #panel .close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #64748b; cursor: pointer; font-size: 20px; line-height: 1; }
+  #panel .close:hover { color: #fff; }
+  #panel h2 { font-size: 16px; color: #9fd6ff; margin-bottom: 6px; word-break: break-word; }
+  #panel .sub { font-size: 12px; color: #94a3b8; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #panel .tag { display: inline-block; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-bottom: 4px; }
+  #panel .tag.paid { background: rgba(236,72,153,0.15); border-color: rgba(236,72,153,0.35); color: #fbcfe8; }
+  #panel .tag.skeleton { background: rgba(107,114,128,0.15); border-color: rgba(107,114,128,0.35); color: #cbd5e1; }
+  #panel .tag.engine { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.35); color: #bfdbfe; }
+  #panel .tag.local { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.35); color: #bbf7d0; }
+  #panel .tag.custom { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.35); color: #ddd6fe; }
+  #panel .desc { color: #cbd5e1; font-size: 13px; line-height: 1.55; margin-bottom: 12px; max-height: 120px; overflow-y: auto; }
+  #panel .flags-title { color: #a5b4fc; font-size: 12px; font-weight: 700; margin: 10px 0 6px; }
+  #panel .flags { color: #86efac; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; margin-bottom: 10px; }
+  #panel .sub-title { color: #fbbf24; font-size: 12px; font-weight: 700; margin: 10px 0 6px; }
+  #panel .sub-list { display: flex; flex-direction: column; gap: 5px; }
+  #panel .sub-item { padding: 6px 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; }
+  #panel .sub-item .name { color: #fde047; font-weight: 700; }
+  #panel .children-title { color: #a5b4fc; font-size: 12px; font-weight: 700; margin: 12px 0 6px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+  #panel .children-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  #panel .child-chip { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  #panel .child-chip:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  /* ===== GRUPOS CUSTOMIZADOS ===== */
+  #grupoBox { position: absolute; top: 130px; right: 10px; width: 260px; background: rgba(15,21,36,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; z-index: 50; font-size: 12px; color: #94a3b8; box-shadow: 0 8px 32px rgba(0,0,0,0.35); display: none; }
+  #grupoBox.show { display: block; }
+  #grupoBox h3 { font-size: 13px; color: #c084fc; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
+  #grupoBox input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e8eaf2; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; font-size: 12px; }
+  #grupoBox button { width: 100%; background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.35); color: #c084fc; padding: 6px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-bottom: 6px; }
+  #grupoBox button:hover { background: rgba(139,92,246,0.25); color: #fff; }
+  #grupoBox ul { list-style: none; max-height: 200px; overflow-y: auto; margin: 8px 0; }
+  #grupoBox li { padding: 4px 6px; background: rgba(255,255,255,0.03); border-radius: 4px; margin-bottom: 4px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+  #grupoBox li .remover { color: #f87171; cursor: pointer; font-size: 10px; }
+  #grupoBox li .remover:hover { color: #fff; }
+
+  /* ===== HINT ===== */
+  .hint { position: absolute; bottom: 10px; right: 10px; color: #64748b; font-size: 11px; pointer-events: none; }
+  .hint b { color: #9fd6ff; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1 id="toolbarTitulo">SEIF CLI — Grafo Hierárquico</h1>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="btn pill" onclick="voltarNivel()">◀ Voltar</button>
+    <button class="btn pill" onclick="nivelRaiz()">Raiz</button>
+    <button class="btn" onclick="irParaSuperGrupo('cli')">CLI Cobra</button>
+    <button class="btn" onclick="irParaSuperGrupo('mcp')">MCP Server</button>
+    <button class="btn" onclick="irParaSuperGrupo('todos')">Todos</button>
+    <button class="btn pill" onclick="toggleLegenda()">Legenda ▾</button>
+    <button class="btn pill" onclick="toggleGrupoBox()">+ Grupo</button>
+    <button class="btn danger" onclick="limparArestas()">Limpar conexões</button>
+  </div>
+</div>
+
+<div id="breadcrumb">
+  <div id="bcConteudo"></div>
+  <button id="bcReset" class="btn" onclick="nivelRaiz()" style="font-size:11px;padding:4px 8px;">Ver tudo</button>
+</div>
+
+<div id="legend">
+  <h3>Legenda — níveis de granularidade</h3>
+  <div class="legend-item big"><div class="legend-dot" style="background:#9fd6ff;"></div><b>Super-grupo</b> (nível 1)</div>
+  <div class="legend-item big"><div class="legend-dot" style="background:#a5b4fc;"></div><b>Categoria</b> (nível 2)</div>
+  <div class="legend-item big"><div class="legend-dot" style="background:#fbbf24;"></div><b>Sub-grupo</b> (nível 3)</div>
+  <div class="legend-item big"><div class="legend-dot" style="background:#86efac;"></div><b>Comando / Tool</b> (nível 4)</div>
+  <div class="legend-item big"><div class="legend-dot" style="background:#fde047;"></div><b>Flag / Subfuncionalidade</b> (nível 5)</div>
+  <h3 style="margin-top:14px;">Super-grupos</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div><b>CLI Cobra</b> — linha de comando `seif`</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6366f1;"></div><b>MCP Server</b> — `seif mcp serve` (56 tools)</div>
+  <h3 style="margin-top:14px;">Tags</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbcfe8;"></div>PAGO (engine/token)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#cbd5e1;"></div>ESQUELETO (não implementado)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bfdbfe;"></div>MCP engine-tier</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bbf7d0;"></div>MCP local-tier</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ddd6fe;"></div>Grupo personalizado</div>
+  <h3 style="margin-top:14px;">Como navegar</h3>
+  <div style="font-size:11px; line-height:1.5; color:#94a3b8;">
+    • Clique em um nó → abre painel de detalhes (27% da tela)<br>
+    • Duplo clique em nó pai → desce um nível (ver filhos)<br>
+    • ◀ Voltar → sobe um nível<br>
+    • Raiz → volta ao nível 0 (todos os super-grupos)<br>
+    • Arraste nós para reposicionar (física desligada: ficam parados)<br>
+    • + Grupo → crie agrupamentos personalizados (ex: "Seif Guru")
+  </div>
+</div>
+
+<div id="grupoBox">
+  <h3>Grupos Personalizados</h3>
+  <input type="text" id="novoGrupoNome" placeholder="Nome do grupo (ex: Seif Guru)">
+  <button onclick="criarGrupoPersonalizado()">Criar grupo</button>
+  <div id="gruposLista"></div>
+</div>
+
+<div id="net"></div>
+
+<div id="panel">
+  <button class="close" onclick="fecharPanel()">&times;</button>
+  <h2 id="panelTitulo"></h2>
+  <div id="panelSub" class="sub"></div>
+  <div id="panelDesc" class="desc"></div>
+  <div id="panelFlags" class="flags"></div>
+  <div id="panelSubfeat"></div>
+  <div id="panelChildren" class="children"></div>
+</div>
+
+<div class="hint">Clique em um nó → detalhes • Duplo clique em nó pai → desce nível • ◀ Voltar → sobe • Raiz → ver tudo</div>
+
+<script>
+// ==================== ESTRUTURA HIERÁRQUICA ====================
+const SUPERGRUPOS = {
+  cli: { id: "super:cli", label: "CLI Cobra", desc: "Linha de comando `seif` — comandos Cobra registrados em root.go", nivel: 1, cor: "#3b82f6", tipo: "super" },
+  mcp: { id: "super:mcp", label: "MCP Server", desc: "Servidor MCP `seif mcp serve` — 56 tools expostas (34 local + 22 engine)", nivel: 1, cor: "#6366f1", tipo: "super" },
+};
+
+const CATEGORIAS = {
+  // --- CLI Cobra ---
+  cat_cli_1: { id: "cat:cli:1", label: "1. Identidade, Configuração e Autenticação", super: "cli", nivel: 2, cor: "#9fd6ff", tipo: "categoria" },
+  cat_cli_2: { id: "cat:cli:2", label: "2. Assinatura e Proveniência de Artefatos", super: "cli", nivel: 2, cor: "#a5b4fc", tipo: "categoria" },
+  cat_cli_3: { id: "cat:cli:3", label: "3. Distribuição, Sincronização e Espelhamento", super: "cli", nivel: 2, cor: "#86efac", tipo: "categoria" },
+  cat_cli_4: { id: "cat:cli:4", label: "4. Workspace e Contêiner", super: "cli", nivel: 2, cor: "#fbbf24", tipo: "categoria" },
+  cat_cli_5: { id: "cat:cli:5", label: "5. Governança de Artefatos (gov)", super: "cli", nivel: 2, cor: "#f472b6", tipo: "categoria" },
+  cat_cli_6: { id: "cat:cli:6", label: "6. Conhecimento e Contexto", super: "cli", nivel: 2, cor: "#34d399", tipo: "categoria" },
+  cat_cli_7: { id: "cat:cli:7", label: "7. Auditoria e Conformidade", super: "cli", nivel: 2, cor: "#fb923c", tipo: "categoria" },
+  cat_cli_8: { id: "cat:cli:8", label: "8. Modelo de Objeto e Armazenamento", super: "cli", nivel: 2, cor: "#67e8f9", tipo: "categoria" },
+  cat_cli_9: { id: "cat:cli:9", label: "9. Runtime, Daemon e Operações", super: "cli", nivel: 2, cor: "#a78bfa", tipo: "categoria" },
+  cat_cli_10:{ id: "cat:cli:10", label: "10. Renderização e Integração IA", super: "cli", nivel: 2, cor: "#22d3ee", tipo: "categoria" },
+  cat_cli_11:{ id: "cat:cli:11", label: "11. Relatórios e Visibilidade", super: "cli", nivel: 2, cor: "#fca5a5", tipo: "categoria" },
+  cat_cli_12:{ id: "cat:cli:12", label: "12. Manutenção e Utilitários", super: "cli", nivel: 2, cor: "#94a3b8", tipo: "categoria" },
+  cat_cli_13:{ id: "cat:cli:13", label: "13. Comandos Residuais / Esqueletos", super: "cli", nivel: 2, cor: "#64748b", tipo: "categoria" },
+
+  // --- MCP Server ---
+  cat_mcp_rt: { id: "cat:mcp:rt", label: "Runtime, Identidade e Autoridade (server-owned/local)", super: "mcp", nivel: 2, cor: "#9fd6ff", tipo: "categoria" },
+  cat_mcp_prov: { id: "cat:mcp:prov", label: "Proveniência e Artefatos (local)", super: "mcp", nivel: 2, cor: "#a5b4fc", tipo: "categoria" },
+  cat_mcp_conhecimento: { id: "cat:mcp:conhecimento", label: "Conhecimento, Contexto e Memória", super: "mcp", nivel: 2, cor: "#34d399", tipo: "categoria" },
+  cat_mcp_sync: { id: "cat:mcp:sync", label: "Sincronização, Log e Watermark (engine/token-gated)", super: "mcp", nivel: 2, cor: "#f472b6", tipo: "categoria" },
+  cat_mcp_orient: { id: "cat:mcp:orient", label: "Orientação, Nó, Topologia e Perspectiva (local)", super: "mcp", nivel: 2, cor: "#22d3ee", tipo: "categoria" },
+  cat_mcp_relay: { id: "cat:mcp:relay", label: "Relay (handoff entre agentes, local)", super: "mcp", nivel: 2, cor: "#86efac", tipo: "categoria" },
+  cat_mcp_fleet: { id: "cat:mcp:fleet", label: "Fleet / Tenant Proxy (engine HTTP, token-gated)", super: "mcp", nivel: 2, cor: "#fb923c", tipo: "categoria" },
+};
+
+// ============ SUB-GRUPOS (nível 3) — agrupamentos dentro de categorias ============
+// Formato: id: "sub:categoriaId:nome", label, categoria (id da categoria pai), cor, tipo: "subgrupo"
+const SUBGRUPOS = {
+  // Dentro de cat:cli:2 (Assinatura e Proveniência)
+  sub_cli2_sign: { id: "sub:cat:cli:2:sign", label: "Assinatura Básica", categoria: "cat:cli:2", cor: "#a5b4fc", tipo: "subgrupo" },
+  sub_cli2_publish: { id: "sub:cat:cli:2:publish", label: "Publicação e Verificação", categoria: "cat:cli:2", cor: "#a5b4fc", tipo: "subgrupo" },
+  sub_cli2_autosign: { id: "sub:cat:cli:2:autosign", label: "Autosign e Secret-Scan", categoria: "cat:cli:2", cor: "#a5b4fc", tipo: "subgrupo" },
+
+  // Dentro de cat:cli:5 (Governança)
+  sub_cli5_memo: { id: "sub:cat:cli:5:memo", label: "Gerenciamento de Memo", categoria: "cat:cli:5", cor: "#f472b6", tipo: "subgrupo" },
+  sub_cli5_cycle: { id: "sub:cat:cli:5:cycle", label: "Ciclos e Decisões", categoria: "cat:cli:5", cor: "#f472b6", tipo: "subgrupo" },
+  sub_cli5_memory: { id: "sub:cat:cli:5:memory", label: "Memória e Pending", categoria: "cat:cli:5", cor: "#f472b6", tipo: "subgrupo" },
+  sub_cli5_graph: { id: "sub:cat:cli:5:graph", label: "Grafos e Orquestração", categoria: "cat:cli:5", cor: "#f472b6", tipo: "subgrupo" },
+  sub_cli5_journal: { id: "sub:cat:cli:5:journal", label: "Journal e Links", categoria: "cat:cli:5", cor: "#f472b6", tipo: "subgrupo" },
+};
+
+// ============ NÓS (comandos, flags, subfuncionalidades) ============
+const NOS = [];
+
+function add(cmd, nivel, tipo, desc, flags, sub, opts={}) {
+  NOS.push({
+    id: cmd, label: cmd, nivel: nivel || 4, tipo: tipo || "cmd",
+    desc: (desc || "").length > 300 ? (desc || "").slice(0, 297) + "..." : (desc || ""),
+    flags: flags || "", sub: sub || [], parent: opts.parent || null,
+    categoria: opts.categoria || null, subgrupo: opts.subgrupo || null,
+    paid: opts.paid || false, skeleton: opts.skeleton || false,
+    engine: opts.engine || false, local: opts.local || false, super: opts.super || null,
+  });
+}
+
+// ---------- NÍVEL 4: COMANDOS CLI Cobra ----------
+
+// Cat 1: Identidade
+add("seif init [path]", 4, "cmd", "Scaffolds um workspace SEIF-WORKSPACE-v2 (workspace.seif.json, .seif/{memory,modules,cycles,seeds}, .seif/config.json). Dentro de contêiner v2 existente grava .seif-pointer.json.", "--force, --lite, --standalone, --workspace, --title, --no-agents, --force-register-context, --wire, --force-member-store", [
+  { name: "--force", desc: "Prossegue mesmo que .seif/ ou workspace.seif.json já existem (não sobrescreve identidade)." },
+  { name: "--lite", desc: "Cria layout mínimo SEIF Lite (.seif-lite/) sem loja de objetos nem assinatura." },
+  { name: "--standalone", desc: "Cria workspace independente mesmo que [path] esteja dentro de um contêiner v2 pai." },
+  { name: "--workspace", desc: "Marca explicitamente como Workspace soberano (padrão para fontes Git não marcadas)." },
+  { name: "--wire", desc: "Fia um host de IA (claude-code, cursor, gemini, grok, generic) para o agente bootar SEIF automaticamente." },
+  { name: "--force-member-store", desc: "Cria workspace num diretório que outro workspace declara como membro, tornando-o independente do guarda-chuva." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif setup <adapter>", 4, "cmd", "Instala hooks, skills, symlinks de memória e config para clientes de IA. `setup status` (também --json) é um relatório read-only por adaptador, consumido por seif-desktop.", "claude-code, cursor, gemini, grok, generic, git-hooks; --force, --json, status", [
+  { name: "claude-code | cursor | gemini | grok | generic", desc: "Instala integração runtime para o cliente de IA escolhido." },
+  { name: "git-hooks", desc: "Instala hooks de Git para governança de artefatos nos commits." },
+  { name: "status (--json)", desc: "Relatório read-only por adaptador, consumido por seif-desktop." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif config <get|set|list>", 4, "cmd", "Lê/escreve ~/.seif/config.json. Chaves com notação pontuada (ex: engine.url). Env overrides SEIF_... sobem em leitura; writes sempre vão ao disco.", "chaves notação pontuada; env SEIF_...; --json", [
+  { name: "get <key>", desc: "Imprime o valor da chave (com override de env aplicado)." },
+  { name: "set <key> <value>", desc: "Escreve valor na chave, preservando chaves desconhecidas." },
+  { name: "list", desc: "Mostra todas as chaves com valores e status de override de env." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif config portable", 4, "cmd", "Gerencia configuração portável desejada (seif.config.jsonc) sem mintar identidade de workspace.", "init, validate, explain, resolve, plan, show, create-workspace; --file, --force, --json", [
+  { name: "init [full]", desc: "Cria seif.config.jsonc (mínimo ou full) sem identidade de workspace." },
+  { name: "validate [path]", desc: "Valida JSONC e invariantes semânticas; emite semantic_hash." },
+  { name: "explain [field]", desc: "Explica campos e defaults da configuração portável." },
+  { name: "resolve [path]", desc: "Resolve config desejada contra observações locais." },
+  { name: "plan [path]", desc: "Mostra diferenças desejado vs atual sem mutação." },
+  { name: "show", desc: "Orientação do operador entre config, identidade, Store e seleção." },
+  { name: "create-workspace <target>", desc: "Cria novo Workspace soberano a partir desta config portável." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif login", 4, "cmd", "GitHub OAuth contra o engine, captura token de sessão em localhost, grava ~/.seif/session_token (0600).", "--port, --timeout, --no-browser, --engine-url", [
+  { name: "--port", desc: "Porta local para capturar o callback do OAuth." },
+  { name: "--timeout", desc: "Tempo máximo de espera pelo login no navegador." },
+  { name: "--no-browser", desc: "Não abre navegador; exibe URL para copiar/colar manualmente." },
+  { name: "--engine-url", desc: "URL do engine de autenticação." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif logout", 4, "cmd", "Remove ~/.seif/session_token e ~/.seif/api_key.", "", [], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif key <generate|show>", 4, "cmd", "Gera/exibe chave de assinatura Ed25519 em ~/.seif/keys/ (host tier, nunca dentro de .seif/).", "--force, --output, --json", [
+  { name: "generate", desc: "Gera novo par de chaves Ed25519 para assinatura de artefatos." },
+  { name: "show", desc: "Exibe a chave pública já gerada." },
+  { name: "--force", desc: "Sobrescreve chave existente." },
+  { name: "--output", desc: "Caminho de saída para a chave." },
+  { name: "--json", desc: "Emite saída em JSON." },
+], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+add("seif installation", 4, "cmd", "Credencial de instalação durável confiável + renovação de sessão (c415).", "", [], { parent: "cat:cli:1", categoria: "cat:cli:1", super: "cli" });
+
+// Cat 2: Assinatura e Proveniência
+add("seif sign <file>", 4, "cmd", "Lê arquivo (ou stdin -), constrói SEIF Evidence per spec §8.1, computa canonical_hash, assina hash bruto de 32 bytes com chave Ed25519 do workspace, emite frame JSON. Encoding auto (utf-8 ou base64 para binário).", "--key-file, --kind, --content-type, --classification, --workspace-id, --metadata-file, --output", [
+  { name: "<file> | -", desc: "Arquivo a assinar, ou '-' para ler stdin." },
+  { name: "--key-file", desc: "Caminho para chave secreta Ed25519 base64 (sobrescreve $SEIF_SIGNING_KEY)." },
+  { name: "--kind", desc: "Tipo do artefato: diff|commit|file|module|evidence_frame." },
+  { name: "--content-type", desc: "Tipo MIME-like do conteúdo." },
+  { name: "--classification", desc: "PUBLIC|INTERNAL|CONFIDENTIAL." },
+  { name: "--workspace-id", desc: "ID do workspace (default: resolvido do marcador/$SEIF_WORKSPACE_ID)." },
+  { name: "--metadata-file", desc: "JSON opcional com metadados (default: {})." },
+  { name: "--output", desc: "Escreve frame em arquivo (default: stdout)." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:sign", super: "cli" });
+
+add("seif publish <file>", 4, "cmd", "Assina LOCALMENTE (como seif sign), registra chave pública no engine, submete frame a POST /v1/evidence, que vincula ao log de transparência e retorna URL pública de verificação + id da entrada de log.", "idênticas a sign + engine token/url/workspace-id; --quiet", [
+  { name: "Assinatura local", desc: "Reutiliza a lógica de seif sign para produzir o frame." },
+  { name: "Registro de chave pública", desc: "Envia a chave pública ao engine para verificação posterior." },
+  { name: "POST /v1/evidence", desc: "Submete frame ao engine; vincula ao log de transparência e retorna URL pública + log id." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:publish", super: "cli", paid: true });
+
+add("seif verify [frame-file|url|evidence-id]", 4, "cmd", "Recomputa canonical_hash, checa assinatura Ed25519 contra chave pública registrada, re-deriva evidence_id. Com --url busca prova pública do engine e verifica independentemente. --stamp verifica prova OpenTimestamps offline contra esplora.", "--quiet, --url, --engine-url, --log-id, --log-url, --stamp, --stamp-source, --stamp-json, --calendar", [
+  { name: "frame-file | url | evidence-id", desc: "Arquivo de frame, URL pública ou ID de evidência a verificar." },
+  { name: "--url", desc: "Busca prova pública do engine e verifica independentemente." },
+  { name: "--stamp", desc: "Verifica prova OpenTimestamps offline contra esplora." },
+  { name: "--calendar", desc: "Calendário de transparência para carimbo." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:publish", super: "cli" });
+
+add("seif stamp <file>", 4, "cmd", "Deferido (Phase B). Fila submissão OpenTimestamps via endpoint /v1/ots/submit do engine — endpoint não implementado. Sai com erro não-zero propositalmente.", "--json", [
+  { name: "--json", desc: "Saída em JSON (quando implementado)." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:publish", super: "cli", skeleton: true });
+
+add("seif watermark", 4, "cmd", "Envia envelope de proveniência (input/output sha256 + parâmetros DSP) a POST /v1/watermark/envelope (§11.2). O DSP real (FFT) roda localmente (planejado); nesta wave só o cliente de wire do envelope é entregue — áudio deve ser preparado fora de banda.", "[PAID] token, engine-url, workspace-id, classificação, session, parâmetros DSP", [
+  { name: "Envelope de proveniência", desc: "Envia input/output sha256 e parâmetros DSP ao engine." },
+  { name: "Parâmetros DSP", desc: "Símbolos, reps, duração, amplitude, biblioteca — ainda não portados localmente." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:publish", super: "cli", paid: true });
+
+add("seif autosign <run <path>|status>", 4, "cmd", "Proveniência por construção: hooks disparam seif autosign run <path> detached. Re-elegibilidade, dedup por conteúdo-hash, roundtrip sign+publish, sidecar de evidência. Deny rules built-in + config.", "engine-url, token, key-file, --force", [
+  { name: "run <path>", desc: "Executa assinatura automática de artefato em path (disparado por hooks)." },
+  { name: "status", desc: "Consulta status de execuções de autosign." },
+  { name: "Deny rules", desc: "Bloqueia internos, lockfiles, build output e binários." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:autosign", super: "cli" });
+
+add("seif secret-scan", 4, "cmd", "Escaneia VALORES secretos (pre-commit + guard de escrita de artefato).", "", [], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:autosign", super: "cli" });
+
+add("seif artifact format <file>", 4, "cmd", "Canonicaliza envelope .seif (corpo JSON ordenado, ordem padrão de frontmatter).", "--json", [
+  { name: "--json", desc: "Emite saída em JSON." },
+], { parent: "cat:cli:2", categoria: "cat:cli:2", subgrupo: "sub:cat:cli:2:autosign", super: "cli" });
+
+// Cat 3: Distribuição
+add("seif push", 4, "cmd", "Leva objeto-modelo do .seif/ para espelho do engine via /v1/sync (v0.5). Escaneia nativamente, computa escopo (fail-closed por share-allowlist), lê HEAD do engine, submete manifest entries[] + nucleus{parent}, faz upload de blobs, engine reconstrói merkle + gate G0-G5 + assina nucleus + avança HEAD.", "[PAID] token, engine-url, remote, workspace-id, session, root, --dry-run, --no-bundle, workers, --json", [
+  { name: "--dry-run", desc: "Simula push sem enviar nada ao engine." },
+  { name: "--no-bundle", desc: "Desativa agrupamento de blobs em bundle." },
+  { name: "workers", desc: "Número de workers para upload paralelo de blobs." },
+  { name: "--json", desc: "Saída em JSON." },
+], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli", paid: true });
+
+add("seif pull", 4, "cmd", "Lê HEAD remoto (GET /v1/sync/head), manifest (GET /v1/sync/manifest/{root}), blobs (GET /v1/sync/blob/{sha}), verifica sha, grava no .seif/ local. Remove arquivos locais previamente sincronizados ausentes do HEAD (propaga deletes remotos). Genesis = no-op.", "[PAID] token, engine-url, remote, workspace-id, root, --dry-run, --prune-absent, --json, --from-inbox", [
+  { name: "--prune-absent", desc: "Remove arquivos locais que não estão mais no HEAD remoto." },
+  { name: "--from-inbox", desc: "Puxa a partir da inbox do workspace." },
+  { name: "--json", desc: "Saída em JSON." },
+], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli", paid: true });
+
+add("seif clone", 4, "cmd", "Materializa .seif/ em destino (sobrescreve se --force).", "--force", [
+  { name: "--force", desc: "Sobrescreve conteúdo existente no destino." },
+], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli" });
+
+add("seif sync", 4, "cmd", "Sincronização local de store (self-healing, dry-run por padrão).", "", [], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli" });
+
+add("seif remote <add|list|remove|rename|get-default|set-default>", 4, "cmd", "Gerencia endpoints multi-remote do engine (dois stores: global ~/.seif/remotes.json e workspace .seif/remotes.json). Resolução: $SEIF_ENGINE_URL > named 'default' > primeira entrada > fallback built-in https://api.seifprotocol.com.", "--global, --workspace, --json, --allow-http", [
+  { name: "add | list | remove | rename", desc: "Gerencia endpoints remotos nomeados." },
+  { name: "get-default | set-default", desc: "Lê ou define o remoto padrão." },
+  { name: "--global", desc: "Opera no store global (~/.seif/remotes.json)." },
+  { name: "--workspace", desc: "Opera no store do workspace (.seif/remotes.json)." },
+  { name: "--allow-http", desc: "Permite endpoints http (não só https)." },
+], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli" });
+
+add("seif distribution qualify", 4, "cmd", "Qualifica matriz explícita de artefatos multi-plataforma source-bound. Lê JSON de entrada, chama application.QualifyDistributionMatrix.", "--input (JSON file, obrigatório)", [
+  { name: "--input", desc: "Arquivo JSON com a matriz de distribuição a qualificar." },
+], { parent: "cat:cli:3", categoria: "cat:cli:3", super: "cli" });
+
+// Cat 4: Workspace e Contêiner
+add("seif workspace <list|current|select|describe>", 4, "cmd", "Lista workspaces locais conhecidos, mostra seleção atual, seleciona workspace para o consumer local, descreve workspace.", "", [
+  { name: "list", desc: "Lista workspaces locais conhecidos." },
+  { name: "current", desc: "Mostra o workspace atualmente selecionado." },
+  { name: "select", desc: "Seleciona workspace para consumo local." },
+  { name: "describe", desc: "Descreve detalhes de um workspace." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace config <show|validate|init>", 4, "cmd", "Lê/valida/cria workspace-config.json na raiz do contêiner.", "", [
+  { name: "show", desc: "Exibe config do workspace." },
+  { name: "validate", desc: "Valida invariantes do workspace-config.json." },
+  { name: "init", desc: "Cria workspace-config.json na raiz do contêiner." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace profile apply <name>", 4, "cmd", "Aplica um profile de profiles/.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace remote-config", 4, "cmd", "Mostra config do workspace na engine (tipo, store_profile, visibility, ceiling — D6).", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace set-type <umbrella|standalone|container>", 4, "cmd", "Define workspace_type do engine (D1).", "(D1)", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace set-store-profile <full|compose-image>", 4, "cmd", "Define store_profile do workspace.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace set-visibility <private|public>", 4, "cmd", "Define visibilidade do workspace (D5).", "(D5)", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace set-classification-ceiling <PUBLIC|INTERNAL|CONFIDENTIAL>", 4, "cmd", "Define ceiling de classificação do workspace.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace bind <workspace>", 4, "cmd", "Vincula workspace local a um workspace de engine existente.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace authority-bind / authority-unbind", 4, "cmd", "Vincula/remove resolutor de autoridade verificado.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace member <add|remove|list|sync-pointers>", 4, "cmd", "Declara/lista/remove membros de workspace.seif.json (incluindo repos irmãos); sync-pointers grava .seif-pointer.json em cada membro.", "", [
+  { name: "add | remove | list", desc: "Gerencia membros declarados no workspace." },
+  { name: "sync-pointers", desc: "Grava .seif-pointer.json em cada membro do container." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace pins <verify|repin>", 4, "cmd", "Compara HEAD do membro vs pin_commit; re-pina membros (grava container-dirty.seif).", "", [
+  { name: "verify", desc: "Verifica se HEAD dos membros bate com pin_commit." },
+  { name: "repin", desc: "Re-pina membros e marca container como dirty." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace ref <add|list>", 4, "cmd", "Registra/listar registros de relacionamento tipado entre workspaces.", "", [
+  { name: "add", desc: "Registra um relacionamento tipado entre workspaces." },
+  { name: "list", desc: "Lista relacionamentos registrados." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace open [container-root]", 4, "cmd", "Gera e abre workspace multi-raiz do VS Code para o contêiner SEIF.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace engine-list", 4, "cmd", "Lista workspaces da engine para o usuário logado.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace create <slug>", 4, "cmd", "Cria workspace na engine.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace delete <workspace_id|slug>", 4, "cmd", "Soft-delete de workspace na engine (cascade-detach de pods).", "--yes", [
+  { name: "--yes", desc: "Confirma exclusão sem pedir confirmação." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace register-existing <ws_id>", 4, "cmd", "Registra um WorkspaceID soberano existente na engine.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace repair", 4, "cmd", "Repara marker do contêiner + .seif/config.json com defaults de protocolo [free].", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif workspace binding", 4, "cmd", "Mostra bindings vivos do consumer de produto.", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif container bootstrap", 4, "cmd", "Scaffolds contêiner SEIF nativo de envelope (sem Python): cria .seif/{memory,memos,seeds,modules,cycles,coherence}. Cópia de legacy não automatizada.", "--target (obrigatório), --legacy", [
+  { name: "--target", desc: "Diretório alvo onde o contêiner será scaffoldado." },
+  { name: "--legacy", desc: "Modo legado (cópia não automatizada)." },
+], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli", skeleton: true });
+
+// Cat 5: Governança (gov)
+add("seif gov cycle <open|close|list>", 4, "cmd", "Abre/fecha/lista ciclos + executa close-ritual completo localmente.", "", [
+  { name: "open", desc: "Abre um novo ciclo de governança." },
+  { name: "close", desc: "Fecha ciclo e executa close-ritual localmente." },
+  { name: "list", desc: "Lista ciclos existentes." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+add("seif gov cycle reconcile-files", 4, "cmd", "Normaliza nomes de arquivos de ciclo PARKED com dry-run e trilha de auditoria.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+add("seif gov cycle decision-add <cycle-slug> <decision-id|path>", 4, "cmd", "Vincula decisão a ciclo: cycle.decisions[] += id + decision.cycle_ref (D8).", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+add("seif gov cycle link <kind> <path-or-id>", 4, "cmd", "Registra referência de artefato explícita, verificada por digest, em ciclo ABERTO.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+add("seif gov cycle readiness --transition <...>", 4, "cmd", "Reporta prontidão de autorização de ciclo para transição específica.", "--transition", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+add("seif gov cycle enforce", 4, "cmd", "Enforce de ciclo (ver gov_cycle_enforce.go).", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+
+add("seif gov decision <create|promote-retroactive|ratify|withdraw>", 4, "cmd", "Cria/gerencia módulos SEIF-DECISION-v1. create [<slug>] cria esqueleto. promote-retroative deriva decisões retroativamente de backlog top-N de memos (D4). ratify <id> grava ratificação atribuída por owner. withdraw <id> retira decisão não aprovada preservando histórico.", "", [
+  { name: "create", desc: "Cria esqueleto de decisão." },
+  { name: "promote-retroactive", desc: "Deriva decisões retroativamente de backlog de memos (D4)." },
+  { name: "ratify", desc: "Grava ratificação de decisão por owner." },
+  { name: "withdraw", desc: "Retira decisão não aprovada preservando histórico." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:cycle", super: "cli" });
+
+add("seif gov memo <new|update>", 4, "cmd", "Autorar design memos + nó de grafo de coerência — local, free tier.", "--slug", [
+  { name: "new", desc: "Cria um novo design memo." },
+  { name: "update", desc: "Atualiza memo existente." },
+  { name: "--slug", desc: "Identificador slug do memo." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memo", super: "cli" });
+add("seif gov memo classify <memo-name>", 4, "cmd", "Classifica memo como load-bearing ou não (gate que exige decisão).", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memo", super: "cli" });
+add("seif gov memo import-historical", 4, "cmd", "Importa memo histórico identificado sem alterar a prosa.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memo", super: "cli" });
+add("seif gov memo publish <memo-file.md>", 4, "cmd", "Registra memo local na loja de governança da engine (sign local + POST /v1/memos).", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memo", super: "cli" });
+add("seif gov memo ratify <memo-name>", 4, "cmd", "Ratifica memo: status → RATIFIED + deriva decisão [free].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memo", super: "cli" });
+
+add("seif gov pending <create|register|list|consume|consume-path|quarantine>", 4, "cmd", "Cria/registra/lista/consumo/quarentena módulos pendentes — local, free tier.", "", [
+  { name: "create | register | list", desc: "Gerencia módulos pendentes." },
+  { name: "consume | consume-path", desc: "Consome um módulo pendente." },
+  { name: "quarantine", desc: "Coloca módulo pendente em quarentena." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov pending migrate-legacy <module-file>", 4, "cmd", "Regenera um Pending raw antigo como envelope atual [governado].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov session <list|show|contribute|log|create|close>", 4, "cmd", "Contrato de sessão (v1): leituras + gravação de payload de conversa (SEIF-CONVERSATION-v1).", "", [
+  { name: "list | show", desc: "Lista ou mostra sessões." },
+  { name: "contribute | log", desc: "Contribui ou consulta log de sessão." },
+  { name: "create | close", desc: "Cria ou fecha uma sessão." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov session seal [session-N]", 4, "cmd", "Sela sessão ACTIVE/CLOSED → SEALED (diferente de close; espelha --session-seal) [free].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov memory <add|update|audit|remove>", 4, "cmd", "CRUD de memória cross-AI — local, free tier.", "", [
+  { name: "add | update | remove", desc: "Operações CRUD de memória." },
+  { name: "audit", desc: "Audita integridade da memória." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov memory delete <name> / purge <name>", 4, "cmd", "Hard-delete com confirmação de par conjugado; purge irreversível com fila de arrefecimento [gated].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov memory flag <name> / audit-lifecycle", 4, "cmd", "Flag para decaimento acelerado [architect]; reporta operações de lifecycle do log de auditoria.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov seed <create|list|consume|audit>", 4, "cmd", "Gerencia e audita seeds (local, free; emenda via gov amend). audit [seed] verifica se seed resolve handoff completo de sessão fria [free, read-only].", "", [
+  { name: "create | list | consume", desc: "Gerencia seeds." },
+  { name: "audit", desc: "Verifica se seed resolve handoff de sessão fria." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov amend <file>", 4, "cmd", "Adiciona entrada _amendments[] a artefato JSON SEIF (append-only, sem re-assinar) [free].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+add("seif gov invariant <add <INV-ID>>", 4, "cmd", "Adiciona invariante ao Registro de Invariantes do Produto (PIR) [free].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:memory", super: "cli" });
+
+add("seif gov journal <append|list|verify>", 4, "cmd", "Mantém logbook operacional append-only do orquestrador (.seif/audit/orchestrator-journal.jsonl).", "", [
+  { name: "append", desc: "Anexa entrada ao journal do orquestrador." },
+  { name: "list", desc: "Lista entradas do journal." },
+  { name: "verify", desc: "Verifica integridade do journal." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:journal", super: "cli" });
+add("seif gov links <infer>", 4, "cmd", "Integridade de arestas de governança (spine links); infer deduz arestas faltantes ciclo↔sessão / fulfills (c759, dry-run).", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:journal", super: "cli" });
+
+add("seif gov graph <neighbours|chain>", 4, "cmd", "Lê relações direcionadas de governança e cadeias de supersessão. neighbours <id> lista vizinhos de 1 salto. chain <id> resolve cadeia de supersedes.", "", [
+  { name: "neighbours <id>", desc: "Lista vizinhos de 1 salto de um nó de governança." },
+  { name: "chain <id>", desc: "Resolve cadeia de supersedes de um artefato." },
+], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:graph", super: "cli" });
+add("seif gov orchestration <init>", 4, "cmd", "Registro de papéis (.seif/orchestration.json) — maestro + fila de dispatch [free].", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:graph", super: "cli" });
+add("seif gov project <retire <slug>>", 4, "cmd", "Gerencia módulos de contexto de projeto na loja local; retire arquiva diretório de módulo de projeto e remove entradas ativas do mapper.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:graph", super: "cli" });
+add("seif gov search \"<consulta>\"", 4, "cmd", "Busca artefatos da loja governada elegíveis com engine lexical embarcado.", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", subgrupo: "sub:cat:cli:5:graph", super: "cli" });
+
+// Cat 6: Conhecimento e Contexto
+add("seif ingest <source>", 4, "cmd", "Anexa prosa externa (arquivo, string bruta, stdin -) em unidade SEIF-KNOWLEDGE-v1 em .seif/knowledge/<slug>.seif como versão hash-chained (auto-bootstrapa se ausente). Gate de qualidade nativo (6/9 stance + 3/9 coherence). Conteúdo fraco contribui com aviso, nunca bloqueia. project.seif é single-writer (refrescado apenas por seif context sync).", "--name, --image, --project, --author, --via, --input-kind, --root, --force", [
+  { name: "<source>", desc: "Arquivo, string bruta ou '-' para stdin." },
+  { name: "--name", desc: "Nome da unidade de conhecimento." },
+  { name: "--project", desc: "Projeto ao qual pertence." },
+  { name: "--input-kind", desc: "Tipo de entrada (prose, code, etc.)." },
+  { name: "--force", desc: "Força ingestão mesmo com gate de qualidade baixo." },
+], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif compress <path>", 4, "cmd", "Scanea projeto fonte, extrai topologia semântica (imports, funções, tipos, rotas, classificação) e grava módulo SEIF-ENVELOPE-v1 code_topology em .seif/projects/<slug>/code.seif. input_kind = code_topology (gate de qualidade pulado). Slug consciente de git-root. Recusa worktrees Git vinculados. Parsers: Go + python (regex) + genérico (Rust/Java/Kotlin/outros). JS/Dart e Python AST não portados ainda.", "--name, --author, --via, --force, --max-files, --classification, --root, --image", [
+  { name: "--max-files", desc: "Limite máximo de arquivos a scannear." },
+  { name: "--classification", desc: "Classificação de sensibilidade do módulo gerado." },
+], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif extract <path>", 4, "cmd", "Scanea arquivo/diretório, extrai texto/estrutura JSON/assinaturas de código, classifica, grava unidade SEIF-KNOWLEDGE-v1 em .seif/knowledge/<slug>.seif, registrada no mapper. input_kind resolvido automaticamente (prose → gate roda; code → code_sketch, gate pulado). PDF não suportado.", "--name, --classification, --input-kind, --no-recursive, --force, --root, --image", [
+  { name: "--no-recursive", desc: "Não escaneia subdiretórios." },
+  { name: "--input-kind", desc: "Tipo de entrada (resolvido automaticamente se omitido)." },
+], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif classify <file>", 4, "cmd", "Lê arquivo (ou stdin -), escaneia marcadores e palavras-chave sensíveis, reporta nível (PUBLIC/INTERNAL/CONFIDENTIAL). PUBLIC nunca é auto-atribuído (requer asserção explícita do usuário). --json emite registro completo de raciocínio.", "--json", [
+  { name: "--json", desc: "Emite registro completo de raciocínio de classificação." },
+], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context ...", 4, "cmd", "Muitos subcomandos em context*.go: comparação, continuação, entrada, ciclo de vida, projeto, recuperação, worktrees do contexto.", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif memory surface", 4, "cmd", "Emite superfície bootstrap de memória cross-AI com orçamento (capped) a partir de .seif/memory/MEMORY.md. Implementação Go nativa do seif-dev --memory-surface (paridade INV-THIN-CLIENT, sem Python). Saída text ou json.", "--max-chars, --days, --format, --workspace, --include-deprecated", [
+  { name: "--max-chars", desc: "Orçamento máximo de caracteres da superfície emitida." },
+  { name: "--days", desc: "Janela temporal de dias para a superfície." },
+  { name: "--format", desc: "text ou json." },
+], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+
+// Cat 7: Auditoria
+add("seif audit-coherence", 4, "cmd", "Reporta coerência do workspace (local, free). --signed = envelope pago mediado por engine.", "--signed", [
+  { name: "--signed", desc: "Usa envelope pago mediado pelo engine." },
+], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif audit-cross-refs", 4, "cmd", "Audita integridade de arestas decisão↔ciclo (c260 D8): cycle_ref ↔ cycle.decisions[].", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif audit-discipline", 4, "cmd", "Reporta Write/Edit observado em subdiretórios reservados de .seif/ (log de auditoria s83 t3).", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif audit-layout", 4, "cmd", "Audita layout de filesystem canônico por papel para este host (M10 c273 Wave 10).", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif audit-host", 4, "cmd", "Auditoria de host (audit_host.go).", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif gate <check>", 4, "cmd", "Gates de disciplina IA: detecção de escrita shell + escaneamento de classificação. Porta do seif.plugins.core.enforcement do Python (mesmos regexes, mensagens de remediação, contrato de exit code). Saída --json. Destinado a CI e hooks bash (PreToolUse).", "--json", [
+  { name: "--json", desc: "Emite resultado em JSON." },
+], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif tier", 4, "cmd", "INV-VERIFICATION-DEPTH: classifica artefato em 4 profundidades de verificação. Exit 0 = profundidade máxima verificada; exit 1 = qualquer FAILED; exit 2 = artefato malformado.", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+
+// Cat 8: Modelo de Objeto
+add("seif objectmodel <build|verify|preflight>", 4, "cmd", "Build/verify/preflight do objeto-modelo (Go-native, INV-THIN-CLIENT). Espelha entry points Python legacy (seif-dev --build-object-model, --verify-object-model, --run-pipeline). Engine permanece autoritativo para regeneração de nucleus G4 + assinatura de manifest G5.", "--workspace, --shadow, --json, --force, --gates, --strict", [
+  { name: "build", desc: "Constrói o objeto-modelo do workspace." },
+  { name: "verify", desc: "Verifica integridade do objeto-modelo." },
+  { name: "preflight", desc: "Verificações pré-voo antes de build/sync." },
+  { name: "--gates", desc: "Aplica gates de qualidade durante o build." },
+  { name: "--strict", desc: "Modo estrito: falha em qualquer aviso." },
+], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif object-model <repair|gc|farm-gc>", 4, "cmd", "Manutenção do object-store: repair scan do delta-log para corrupção (C1-C5) + quarentena revs quebrados; gc poda delta-log, drop de revs órfãos/blobs órfãos; farm-gc remove hardlink farms estais cujo owner pid morreu. FS-local, sem engine.", "--verify, --history-depth, --orphaned-only", [
+  { name: "repair", desc: "Scanea delta-log por corrupção e quarentena revs quebrados." },
+  { name: "gc", desc: "Poda delta-log e remove revs/blobs órfãos." },
+  { name: "farm-gc", desc: "Remove hardlink farms estais cujo owner pid morreu." },
+], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif store hygiene", 4, "cmd", "Retention sweeper da STORE-v2 (c277 Wave 2). Fecha IMPL-9 do memo de schema de artefato de decisão + tabela de retenção §3 do memo de layout-retention.", "--apply, --keep-convert-store, --check-only, --json, --output", [
+  { name: "--apply", desc: "Aplica a retenção (remove dados expirados)." },
+  { name: "--check-only", desc: "Apenas relata o que seria removido, sem aplicar." },
+  { name: "--json", desc: "Saída em JSON." },
+], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif show <workspace@<rev>[:<path>]>", 4, "cmd", "Emite UM blob histórico (bytes brutos para stdout) ou lista árvore reconstruída (path<TAB>hash<TAB>size). Binary blobs emitem bytes brutos. Sem envelope JSON.", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif reconstruct <workspace@<rev>>", 4, "cmd", "Materializa árvore histórica como hardlink farm em .seif-object-store/reconstruct/<rev-id>-<pid>/ e imprime o caminho da farm. Hardlinks apenas, subdir por pid, FS-local.", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+
+// Cat 9: Runtime
+add("seif runtime", 4, "cmd", "Runtime do SEIF.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon", 4, "cmd", "seif-daemon: toggle por-pod por-capabilidade + esqueleto de socket unix (R0). Toda capacidade re-hospedada PAUSADA (não muda comportamento até opt-in). Sem lógica de sync, sem push em tempo real (R1/R2).", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli", skeleton: true });
+add("seif execution", 4, "cmd", "Contexto de execução (projeção de orientação padrão sem arqueologia) — c451.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif node <init>", 4, "cmd", "Cria identidade Node tipada do host uma única vez. Observa Node tipado e topologia limitada.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif topology resolve", 4, "cmd", "Resolve topologia de configuração read-only ao vivo.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif locus", 4, "cmd", "Comando locus.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif orchestrate status", 4, "cmd", "Mostra resumo de orchestration.json (topologia híbrida de sync).", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif link <export-list>", 4, "cmd", "Federação inter-workspace (SEIF-LINK-v1). Lista exports configurados de SEIF-LINK.", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+
+// Cat 10: Renderização
+add("seif render <cursor-rules|pointers>", 4, "cmd", "Regenera alvos de render do workspace. cursor-rules refresca .cursor/rules/*.mdc a partir da loja SEIF ativa (one-way).", "", [
+  { name: "cursor-rules", desc: "Regenera regras do Cursor a partir da loja SEIF." },
+  { name: "pointers", desc: "Render de pointers (back-compat)." },
+], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+add("seif render-pointers", 4, "cmd", "back-compat top-level para render de pointers.", "", [], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+add("seif mcp serve", 4, "cmd", "Servidor MCP (Model Context Protocol) deste único binário. Expõe ferramentas de proveniência + classificação (locais, free) e engine-mediated (quality-gate, watermark, sync, log — token-gatadas) para clientes MCP (Cursor, Claude Code, Claude Desktop). Serve sobre stdio ou Streamable HTTP (--http).", "--engine-url, --log-url, --http", [
+  { name: "stdio", desc: "Serve MCP sobre stdio (default)." },
+  { name: "--http", desc: "Serve sobre Streamable HTTP." },
+], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+add("seif open [path]", 4, "cmd", "Resolve estrito + lança/foca SEIF Desktop (seif open).", "", [], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+
+// Cat 11: Relatórios
+add("seif report", 4, "cmd", "Snapshot estruturado do workspace: identidade, pendentes, ciclos, memória, auditoria, contadores pagos (seção opcional, soft-skip sem credenciais engine). Público vs auditor, shapes de contagem vs seções.", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif recap", 4, "cmd", "Narrativa time-windowed ('o que eu e minha IA fizemos desde X') a partir de registros já capturados (ciclos abertos/selados, sessões, decisões). Vira standup, relatório de gerente ou changelog.", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif status", 4, "cmd", "Probe de runtime (contagens, estado).", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif log <list|get|verify|ping>", 4, "cmd", "Log: list/get/verify/ping. Modo workspace + modo artifact-local (Phase B-early).", "", [
+  { name: "list", desc: "Lista entradas de log." },
+  { name: "get", desc: "Obtém entrada de log específica." },
+  { name: "verify", desc: "Verifica integridade de entrada de log." },
+  { name: "ping", desc: "Testa conectividade com o log de transparência." },
+], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif diff <ref1> <ref2>", 4, "cmd", "Compara dois refs de artefato SEIF (modo artifact-local, free). Refs: cycle:<id>, pending:<id>, decision:<slug>, memo:<name> (deferido). Saídas: unified, structural-json, --json.", "", [
+  { name: "unified", desc: "Diff unificado estilo textual." },
+  { name: "structural-json", desc: "Diff estruturado em JSON." },
+  { name: "--json", desc: "Saída em JSON." },
+], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif inbox", 4, "cmd", "Configuração de receptor passivo (c273 Wave 10): declarações de receptor (lado recebedor de distribuição assimétrica). Engine status round-trip (GET /v1/inbox/<workspace_id>).", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif how \"<intent>\"", 4, "cmd", "Encontra os verbos SEIF mais relevantes para uma intenção em linguagem natural [free, local].", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+add("seif orient", 4, "cmd", "Orientação convention-first do workspace — sem IDs requeridos.", "", [], { parent: "cat:cli:11", categoria: "cat:cli:11", super: "cli" });
+
+// Cat 12: Manutenção
+add("seif update", 4, "cmd", "Auto-atualização Tier 3: resolve última release do GitHub, verifica sha256, swap atômico do binário rodando. Free, sem engine, sem auth.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif rebuild-registry", 4, "cmd", "Reconstrói registry (flags validadas em validateRebuildRegistryFlags).", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif doctor", 4, "cmd", "Doctor / diagnóstico.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif gc", 4, "cmd", "Garbage collection.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif repair", 4, "cmd", "Repair warnings.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif confirm-action <action>", 4, "cmd", "Gate humano pré-ação para clientes de IA sem hooks (exit 0/1/2) [free, local].", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif buildinfo", 4, "cmd", "Informações de build.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif version", 4, "cmd", "Versão.", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+
+// Cat 13: Residuais
+add("seif stamp", 4, "cmd", "Deferido (Phase B): não faz nada útil, sai com erro.", "", [], { parent: "cat:cli:13", categoria: "cat:cli:13", super: "cli", skeleton: true });
+
+// ---------- NÍVEL 4: TOOLS MCP ----------
+function addMCP(tool, desc, tier, mapsTo, parentCat) {
+  const isEngine = tier === "engine";
+  add(tool, 4, "tool", desc, mapsTo || "", [], {
+    parent: parentCat, categoria: parentCat, super: "mcp", engine: isEngine, local: !isEngine, paid: isEngine,
+  });
+}
+
+addMCP("runtime_identity", "Build provenance, role, capabilities do próprio processo MCP (server-owned).", "local", "seif runtime identity", "cat:mcp:rt");
+addMCP("runtime_observation", "Observação point-in-time do runtime e host local.", "local", "seif runtime observation", "cat:mcp:rt");
+addMCP("runtime_proposal", "Interpreta observação em transições candidatas, read-only.", "local", "seif runtime proposal", "cat:mcp:rt");
+addMCP("governed_runtime_execution", "Progressão governada ENSURE_ENGINE_RUNTIME_ACTIVE; não executa efeito.", "local", "seif runtime request-execution", "cat:mcp:rt");
+addMCP("product_operation", "Discover/qualify/invoke product operations.", "local", "seif runtime operation", "cat:mcp:rt");
+addMCP("authority_control_discovery", "Descobre autoridade de controle de workspace.", "local", "seif runtime authority-control", "cat:mcp:rt");
+addMCP("authority_control_bind", "Vincula subject a resource do workspace.", "engine", "seif runtime authority-control bind", "cat:mcp:rt");
+addMCP("authority_control_grant", "Cria grant de resource de workspace.", "engine", "seif runtime authority-control grant", "cat:mcp:rt");
+addMCP("authority_control_revoke", "Revoga grant exato.", "engine", "seif runtime authority-control revoke", "cat:mcp:rt");
+addMCP("authority_control_admit", "Admite request de resource de workspace.", "engine", "seif runtime authority-control admit", "cat:mcp:rt");
+addMCP("authority_control_observe", "Observa claim de autoridade.", "engine", "seif runtime authority-control observe", "cat:mcp:rt");
+addMCP("authority_control_abandon", "Abandona claim não usado.", "engine", "seif runtime authority-control abandon", "cat:mcp:rt");
+addMCP("provenance_sign", "Assinatura Ed25519 local, grava frame em .seif/evidence/.", "local", "seif sign", "cat:mcp:prov");
+addMCP("provenance_verify", "Recomputa hash, checa assinatura, re-deriva evidence_id.", "local", "seif verify", "cat:mcp:prov");
+addMCP("artifact_read", "Leitura de envelope .seif: frontmatter + body.", "local", "seif artifact read", "cat:mcp:prov");
+addMCP("artifact_validate", "Validação estrutural de artefato .seif.", "local", "seif schema validate", "cat:mcp:prov");
+addMCP("classification_check", "Escaneia marcadores e palavras-chave, reporta nível (PUBLIC/INTERNAL/CONFIDENTIAL).", "local", "seif classify", "cat:mcp:conhecimento");
+addMCP("context_query", "Pré-filtro léxico sobre chunks, refs não resolvidos.", "local", "seif context query", "cat:mcp:conhecimento");
+addMCP("context_retrieve", "Slices reais após refs; fail-soft se engine inalcançável.", "engine", "seif context retrieve", "cat:mcp:conhecimento");
+addMCP("context_project", "Application context projection.", "local", "seif context project", "cat:mcp:conhecimento");
+addMCP("memory_surface", "Leitura de .seif/memory/MEMORY.md, capped cross-AI memory bootstrap.", "engine", "seif memory surface", "cat:mcp:conhecimento");
+addMCP("memory_query", "Ranked hits + Ollama semantic blend.", "local", "seif memory query", "cat:mcp:conhecimento");
+addMCP("how", "Encontra verbo SEIF para intenção em linguagem natural.", "local", "seif how", "cat:mcp:conhecimento");
+addMCP("sync", "Push .seif/ para espelho do engine + transparency log.", "engine", "seif push", "cat:mcp:sync");
+addMCP("log_get", "Transparency log read (verificação RFC-6962 + STH independente).", "engine", "seif log get", "cat:mcp:sync");
+addMCP("log_append", "Transparency log append (submete attestation).", "engine", "", "cat:mcp:sync");
+addMCP("watermark_embed", "Envelope de áudio; operação embed (paga).", "engine", "seif watermark embed", "cat:mcp:sync");
+addMCP("watermark_extract", "Envelope de áudio; operação extract (paga).", "engine", "seif watermark extract", "cat:mcp:sync");
+addMCP("session_orient", "Snapshot on-demand de workspace state, task context e memory.", "engine", "", "cat:mcp:orient");
+addMCP("product_motor", "Perspective + offline Suite topology + next transitions.", "local", "seif go", "cat:mcp:orient");
+addMCP("node_perspective", "Descoberta de workspaces locais sem CWD (host Node registry).", "local", "", "cat:mcp:orient");
+addMCP("configuration_topology", "Typed read-only topology.", "local", "seif topology resolve", "cat:mcp:orient");
+addMCP("open_perspective", "One-hop grounded Product relation traversal.", "local", "seif open-perspective", "cat:mcp:orient");
+addMCP("expand_source", "Bounded read-only material observations (source/material inspection).", "local", "seif expand-source", "cat:mcp:orient");
+addMCP("execution_trace", "Composição de trace de execução/observação/evidência (read-only).", "local", "seif execution-trace", "cat:mcp:orient");
+addMCP("relay_assignments", "Lista handoffs ativos.", "local", "seif relay assignments", "cat:mcp:relay");
+addMCP("relay_poll", "Poll filtrado de progresso de peer.", "local", "seif relay poll", "cat:mcp:relay");
+addMCP("relay_claim", "Assume propriedade de um slug.", "local", "seif relay claim", "cat:mcp:relay");
+addMCP("relay_next", "Reivindica brief mais antigo da fila.", "local", "seif relay next", "cat:mcp:relay");
+addMCP("relay_release", "Devolve claim à fila.", "local", "seif relay release", "cat:mcp:relay");
+addMCP("relay_close", "Finaliza atribuição terminalmente.", "local", "seif relay close", "cat:mcp:relay");
+addMCP("relay_cancel", "Retira brief nunca-claimado.", "local", "seif relay cancel", "cat:mcp:relay");
+addMCP("relay_inbox_send", "Deixa PEER-NOTE durável.", "local", "seif relay inbox send", "cat:mcp:relay");
+addMCP("relay_inbox_mine", "Lê PEER-NOTEs endereçados a si.", "local", "seif relay inbox mine", "cat:mcp:relay");
+addMCP("relay_notify", "Escreve PEER-NOTE + publica pointer no bus.", "local", "seif relay notify", "cat:mcp:relay");
+addMCP("relay_peers", "Roster de SEIF_EXECUTOR_IDs ativos.", "local", "seif relay peers", "cat:mcp:relay");
+addMCP("list_pods", "GET engine pods.", "engine", "seif pod list", "cat:mcp:fleet");
+addMCP("get_pod", "GET engine pod por namespace id.", "engine", "seif pod show", "cat:mcp:fleet");
+addMCP("get_workspace_summary", "GET enriched workspace summary.", "engine", "", "cat:mcp:fleet");
+addMCP("get_hygiene_status", "STORE-v2 hygiene status.", "engine", "", "cat:mcp:fleet");
+addMCP("get_members_status", "Members snapshot status.", "engine", "", "cat:mcp:fleet");
+addMCP("submit_local_snapshot", "Submete snapshot local ao engine (hygiene/members/sync/config).", "engine", "", "cat:mcp:fleet");
+
+
+// Comandos Cobra das famílias ausentes na visão anterior.
+add("seif claim acquire", 4, "cmd", "Mint a claim record under .seif/claims/active/", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim check", 4, "cmd", "Check a path against active claims (informational; exit 3 on conflict)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim list", 4, "cmd", "List active (default), released, or all claims", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim override", 4, "cmd", "Record a human override for a conflicting claim (does NOT release it)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim release", 4, "cmd", "Move an active claim to released/", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim show", 4, "cmd", "Print a claim record (active or released) as JSON", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim sweep", 4, "cmd", "Release stale claims (TTL expired or holder PID gone)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif claim validate", 4, "cmd", "Validate a claim record file against SEIF-CLAIM-v1", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif context absorb", 4, "cmd", "Absorb a directory into a SEIF-KNOWLEDGE-v1 unit", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context compare", 4, "cmd", "Compare two observer-relative Context Workstation stacks", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context continuation create", 4, "cmd", "Emit a read-only context-continuation/v0 input", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context entry", 4, "cmd", "Read the current shared context entry projection", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context lifecycle", 4, "cmd", "Read the ContextEntry correlated to a live lifecycle", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context project", 4, "cmd", "Resolve the default local application context", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context query", 4, "cmd", "Lexical pre-filter over structural chunks (dogfood --refs for hybrid C)", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context reindex", 4, "cmd", "Register forward orphan .seif artifacts in mapper.json (one-shot K4 migration)", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context retire", 4, "cmd", "Archive an obsolete knowledge unit and remove it from active retrieval", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context retrieve", 4, "cmd", "Orchestrator retrieval loop (local refs → engine slices)", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context sow", 4, "cmd", "Plant a garden's structural roots: conduct roots + the coherence layer", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif context sync", 4, "cmd", "Re-extract git context into .seif/projects/<name>/project.seif", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif ctx", 4, "cmd", "Run the SEIF context engine (context projects, Compass, migration docs, builds)", "", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif daemon adopt-legacy", 4, "cmd", "Re-home legacy launchd seif daemons as capability legs (dry-run; --apply; stays PAUSED)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon clear-command", 4, "cmd", "Remove a capability's leg (revert to pure toggle)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon disable", 4, "cmd", "Disable a capability (record --reason)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon down", 4, "cmd", "Stop a running daemon (or reap a stale socket)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon enable", 4, "cmd", "Enable a capability", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon publish", 4, "cmd", "Publish a real-time event to the daemon bus (R2)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon set-command", 4, "cmd", "Declare the leg command the daemon runs for a capability", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon status", 4, "cmd", "Show capability toggle state + daemon liveness", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon subscribe", 4, "cmd", "Stream real-time events for a topic (R2)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif daemon up", 4, "cmd", "Lazily spawn the daemon host process", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif debate", 4, "cmd", "Ask explicitly selected AI models and compare their responses", "", [], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+add("seif gov amend", 4, "cmd", "Append an _amendments[] entry to a SEIF JSON artifact (append-only, no re-sign) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov context-policy set", 4, "cmd", "Validate and install a context selection policy for a profile", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle close", 4, "cmd", "Seal the open cycle + clear the host pointer [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle close-ritual", 4, "cmd", "Run the full 6-step closure ritual locally [free]: checkpoint→audit→meditate→absorb→seal <slug>→seed", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle gc", 4, "cmd", "Garbage-collect stale OPEN cycles (dry-run by default) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle link", 4, "cmd", "Record an explicit, digest-verified artifact reference on an OPEN cycle", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle list", 4, "cmd", "List cycles in .seif/cycles/ (alias for `seif admin cycle list`; filter with --status)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle meditate", 4, "cmd", "Pause a cycle: flip OPEN → MEDITATING in place (reversible) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle open", 4, "cmd", "Open a new cycle + bind the host pointer [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle park", 4, "cmd", "Park a cycle: flip live → PARKED (does not occupy track; clears pointer) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle readiness", 4, "cmd", "Report transition-specific Cycle authoring readiness", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle resume", 4, "cmd", "Resume a cycle: flip MEDITATING → OPEN in place [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle set-manifest", 4, "cmd", "Update OPEN cycle title, vision, branches [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov cycle unpark", 4, "cmd", "Unpark a cycle: flip PARKED → OPEN and bind the track pointer [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov decision create", 4, "cmd", "Create a SEIF-DECISION-v1 module skeleton [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov decision promote-retroactive", 4, "cmd", "Retroactively derive decisions for a curated top-N backlog of memos (D4) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov decision ratify", 4, "cmd", "Record an attributed owner ratification from an outside-session terminal", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov decision withdraw", 4, "cmd", "Withdraw an unapproved decision while preserving its history", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov graph chain", 4, "cmd", "Resolve a supersedes chain", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov graph neighbours", 4, "cmd", "List one-hop directed neighbours", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov invariant add", 4, "cmd", "Append a new invariant to the PIR [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov invariant amend", 4, "cmd", "Append an append-only _amendments[] entry scoped to an invariant [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov invariant list", 4, "cmd", "List PIR invariants and current successors", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov invariant show", 4, "cmd", "Show a PIR invariant and its current successor", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov invariant supersede", 4, "cmd", "Propose or apply an invariant succession [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov journal append", 4, "cmd", "Append one operational step to .seif/audit/orchestrator-journal.jsonl", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov journal list", 4, "cmd", "List orchestrator journal entries", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov journal verify", 4, "cmd", "Verify journal sequence and local hash-chain integrity", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov mapper prune-ghosts", 4, "cmd", "Archive and remove mapper entries whose local artifact is absent", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memo coherence-register", 4, "cmd", "Create/refresh a memo's coherence node WITHOUT rewriting the .md [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memo new", 4, "cmd", "Write a new design memo + register its coherence node [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memo update", 4, "cmd", "Rewrite an existing memo + optionally update its coherence node [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory add", 4, "cmd", "Create a memory (.md + MEMORY.md pointer) locally [free tier]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory audit", 4, "cmd", "Audit memory index and explicit Related-link integrity", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory audit-lifecycle", 4, "cmd", "Report memory lifecycle operations from audit log", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory delete", 4, "cmd", "Hard-delete a memory with conjugate-pair confirmation [gated]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory flag", 4, "cmd", "Flag a memory for accelerated decay [architect]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory purge approve", 4, "cmd", "Approve a pending purge request", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory purge execute", 4, "cmd", "Execute purge after cooling + approvals", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory purge status", 4, "cmd", "Show pending purge request status", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory remove", 4, "cmd", "Deprecate a memory (reversible; file kept) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory security-purge", 4, "cmd", "Immediate security-exception purge [gated]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory security-ratify", 4, "cmd", "Ratify a security-exception purge within 24h", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov memory update", 4, "cmd", "Replace a memory's content + refresh its MEMORY.md pointer [free tier]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov orchestration set", 4, "cmd", "Update registry fields (maestro, dispatch mode)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov orchestration show", 4, "cmd", "Show .seif/orchestration.json", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending consume", 4, "cmd", "Mark a registered pending module consumed [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending consume-path", 4, "cmd", "Consume a pending module by filesystem path [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending create", 4, "cmd", "Create a SEIF-PENDING-v1 module skeleton in .seif/modules/pending/ [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending list", 4, "cmd", "List pending modules (current workspace + owner-targeted) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending quarantine", 4, "cmd", "Quarantine a pending module (move to modules/_quarantine/) [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov pending register", 4, "cmd", "Register a pending module into the global registry [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov project retire", 4, "cmd", "Archive a project module directory and remove its active mapper entries", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov search", 4, "cmd", "Search eligible governed store artifacts with the bundled lexical engine", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov seed audit", 4, "cmd", "Verify a seed resolves to a complete cold-session handoff [free, read-only]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov seed consume", 4, "cmd", "Print a seed and mark it consumed (writes a .consumed_at sidecar)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov seed create", 4, "cmd", "Write a new SEIF-SEED-v2 seed file [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov seed list", 4, "cmd", "List seeds in .seif/seeds/ (active vs consumed)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session close", 4, "cmd", "Close session (deferred — use dev-tool or MCP)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session contribute", 4, "cmd", "Append a message to the conversation payload (SEIF-CONVERSATION-v1)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session create", 4, "cmd", "Create a SEIF-SESSION-v1 contract (explicit only — not auto-created by hooks)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session list", 4, "cmd", "List SEIF-SESSION-v1 session-*.{json,seif} files [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session log", 4, "cmd", "Print the conversation payload (messages + sync points)", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif gov session show", 4, "cmd", "Print a session contract [free]", "", [], { parent: "cat:cli:5", categoria: "cat:cli:5", super: "cli" });
+add("seif heal", 4, "cmd", "Self-heal workspace cycle/session/registry coherence (dry-run by default) [free, local]", "", [], { parent: "cat:cli:12", categoria: "cat:cli:12", super: "cli" });
+add("seif node describe", 4, "cmd", "Describe Node, machine-id correlation, installation and Workspace selection", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif node identity", 4, "cmd", "Read the current host-local typed Node identity", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif node topology", 4, "cmd", "Emit a read-only local Node topology projection", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif pod add-workspace", 4, "cmd", "Add a workspace to a pod's composition (D2)", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod bind", 4, "cmd", "Bind this local workspace to an existing engine pod", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod create", 4, "cmd", "Create a pod on the engine (like gh repo create, but for a pod)", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod list", 4, "cmd", "List the pods in your account", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod reconcile", 4, "cmd", "Declarative Pod reconciliation — bring engine membership up to local declaration", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod remove-workspace", 4, "cmd", "Remove a workspace from a pod's composition (D2)", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif pod show", 4, "cmd", "Show one pod by its namespace (user-slug/pod-slug)", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif reflog", 4, "cmd", "List the workspace checkout reflog (newest first)", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif relay assignments", 4, "cmd", "List ACTIVE handoff assignments (optionally by executor)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay board", 4, "cmd", "Relay accountability board (SEIF-RELAY-BOARD-v1)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay brief", 4, "cmd", "Create a brief <slug>.md (host-tier relay board) with a starter template", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay cancel", 4, "cmd", "Withdraw a never-claimed QUEUED brief (or sweep queued-stale)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay claim", 4, "cmd", "Claim ACTIVE ownership of a relay slug for an executor", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay close", 4, "cmd", "Terminally close an assignment (or sweep stale claims)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay draft publish", 4, "cmd", "Write a draft to the draft/ lane and publish a draft bus event", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay handback", 4, "cmd", "Create a handback <slug>.md (host-tier relay board) with a starter template", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay handoff init", 4, "cmd", "Create handoff/<slug>/HANDOFF.md with worktree metadata", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay handoff show", 4, "cmd", "Print path to handoff/<slug>/HANDOFF.md", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay heartbeat", 4, "cmd", "Renew relay claim TTL and update last_activity", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay inbox list", 4, "cmd", "List host-tier inbox notes (newest first)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay inbox mine", 4, "cmd", "List inbox notes addressed to you (to=$SEIF_EXECUTOR_ID)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay inbox send", 4, "cmd", "Leave a durable, append-only note addressed to a peer", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay inbox show", 4, "cmd", "Print one inbox note (path + front-matter + summary)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay list", 4, "cmd", "List relay artifacts by kind", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay migrate-anonymous", 4, "cmd", "Classify or migrate anonymous ACTIVE handoffs", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay next", 4, "cmd", "Atomically claim the oldest queued brief (executor_id: auto)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay notify", 4, "cmd", "Durable inbox note PLUS a bus pointer to the peer (decide + notify)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay path", 4, "cmd", "Resolve and print the absolute path to a relay artifact", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay peers", 4, "cmd", "List live peer executor_ids from seif start (wslease roster)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay pointer", 4, "cmd", "Print a 2-line chat pointer for an existing brief or handback", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay poll", 4, "cmd", "Single-shot filtered relay poll (daemonless tabs)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay release", 4, "cmd", "Release an ACTIVE claim back to the dispatch queue", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay resume", 4, "cmd", "Rebind your ACTIVE relay assignment to this registered session", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif relay watch", 4, "cmd", "Watch relay dirs and stream metadata events as JSONL (foreground)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif resource create", 4, "cmd", "Create a Workspace-local logical resource", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif resource observe", 4, "cmd", "Resolve a typed resource coordinate locally or through a bounded remote target read", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif resource show", 4, "cmd", "Resolve one Workspace-local logical resource", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif resource update", 4, "cmd", "Update logical-resource metadata or relations without changing its ID", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif room join", 4, "cmd", "Join the room from an already-running session (no restart)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room leave", 4, "cmd", "Leave the room (ends a seif room join presence)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room listen", 4, "cmd", "Block until a room message addresses you (bounded by --timeout), print it, exit", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room say", 4, "cmd", "Post a message to the room (leading @id directs it; none = everyone)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room show", 4, "cmd", "Print one room message in full", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room snapshot", 4, "cmd", "Capture an immutable, secret-scanned snapshot of the room and relay notes under anchors/", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room tail", 4, "cmd", "Print the room transcript (-f to follow)", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room unread", 4, "cmd", "Print room messages addressed to you (or everyone) since you last read", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif room who", 4, "cmd", "List room members", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif schema list", 4, "cmd", "List first-class artifact types in the pinned registry", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif schema show", 4, "cmd", "Show pinned schema release and canonicalization rules", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif schema validate", 4, "cmd", "Validate artifact files against the pinned per-type schema", "", [], { parent: "cat:cli:7", categoria: "cat:cli:7", super: "cli" });
+add("seif start", 4, "cmd", "Bootstrap a grounded SEIF session and launch your AI client (the maestro)", "", [], { parent: "cat:cli:10", categoria: "cat:cli:10", super: "cli" });
+add("seif store inventory", 4, "cmd", "Self-describe every .seif/ as JSONL (STORE-v2 Fase-0 ritual) [free]", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif store move", 4, "cmd", "Relocate module artifacts between ratified module dirs (mutates; --dry-run to preview) [free]", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif store normalize", 4, "cmd", "Normalize CAS-allowlisted .seif/ artifacts to current CLI writer contracts [free]", "", [], { parent: "cat:cli:8", categoria: "cat:cli:8", super: "cli" });
+add("seif stream emit", 4, "cmd", "Emit a single event onto the workspace stream", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif stream follow", 4, "cmd", "Subscribe to the SSE stream and print events to stdout", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif task context", 4, "cmd", "Show the governed context for one task", "", [], { parent: "cat:cli:9", categoria: "cat:cli:9", super: "cli" });
+add("seif worktree create", 4, "cmd", "git worktree add + write .seif-pointer.json at birth", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+add("seif worktree overlap", 4, "cmd", "List files changed in multiple active worktrees of this repository", "", [], { parent: "cat:cli:4", categoria: "cat:cli:4", super: "cli" });
+addMCP("context_select", "Seleciona contexto compilado sob política e orçamento declarados; retorna snapshot e itens selecionados.", "local", "seif ctx select", "cat:mcp:conhecimento");
+addMCP("context_expand", "Expande referência dentro da fronteira do snapshot, revalidando frescor e orçamento.", "local", "seif ctx expand", "cat:mcp:conhecimento");
+addMCP("ollama_chat", "Executa chat via provedor Ollama local.", "local", "", "cat:mcp:rt");
+addMCP("seif_invoke", "Invoca operação SEIF por ferramenta MCP; pode alterar estado conforme operação solicitada.", "engine", "seif gov", "cat:mcp:rt");
+
+add("seif ctx compile-store", 4, "cmd", "Compila o store governado local como projeto de contexto, excluindo estado operacional e preservando referências e fronteira do snapshot.", "--workspace", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif ctx select", 4, "cmd", "Seleciona itens do snapshot compilado conforme consulta, política de contexto e orçamento; declara digest do snapshot e da política, itens e omissões.", "--policy, --profile, --verb, --session, --workspace", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+add("seif ctx expand", 4, "cmd", "Expande uma referência dentro da fronteira selecionada; revalida frescor e orçamento antes da entrega e registra consumo fora do store governado.", "--session, --workspace", [], { parent: "cat:cli:6", categoria: "cat:cli:6", super: "cli" });
+
+// Comandos Cobra completos sincronizados com seif-cli (até a13dd6d #542).
+add("seif admin audit", 4, "cmd", "Audit workspace .seif/ integrity (read-only)", "--json, --workspace", [], {"parent": "cat:cli:7", "categoria": "cat:cli:7", "super": "cli"});
+add("seif admin circuit", 4, "cmd", "Circuit heartbeat/liveness — use `seif daemon` (circuit capability) + engine /v1/inbox", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin client add", 4, "cmd", "Register (or override) a client", "--adapter, --bin, --default, --name", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin client list", 4, "cmd", "List registered clients", "--json", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin client parity", 4, "cmd", "Report cross-client SEIF integration parity (read-only)", "--client, --json", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin client remove", 4, "cmd", "Remove a registered client", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin client set-default", 4, "cmd", "Mark a registered client as THE default", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle audit-coherence", 4, "cmd", "Report cycle-internal coherence (parent refs + per-track OPEN lock)", "--json, --verbose, --workspace", [], {"parent": "cat:cli:7", "categoria": "cat:cli:7", "super": "cli"});
+add("seif admin cycle close", 4, "cmd", "Seal the open cycle + clear the host pointer [free]", "--json, --track, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle gc", 4, "cmd", "(moved) garbage-collect stale OPEN cycles — use `seif gov cycle gc`", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle list", 4, "cmd", "List cycles in .seif/cycles/ (filter with --status)", "--json, --status, --track, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle open", 4, "cmd", "Open a new cycle + bind the host pointer [free]", "--branches, --engine-url, --fulfills-memo, --json, --parent, --title, --token, --token-file, --track, --vision, --workspace, --workspace-id", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle seal", 4, "cmd", "(moved) seal a cycle — use `seif gov cycle close`", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle sealed-list", 4, "cmd", "List sealed cycles (alias for list --status sealed)", "--json, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle status", 4, "cmd", "Show the active cycle from the per-workspace active-cycle pointer", "--json, --track, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin cycle verify", 4, "cmd", "(no crypto verify exists for cycles) use `seif admin cycle audit-coherence`", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin hooks", 4, "cmd", "Hook installation — both surfaces are native: `seif setup <adapter>` (AI) / `seif setup git-hooks` (git)", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin parity", 4, "cmd", "CLI × MCP × hooks parity matrix (read-only inventory)", "--check, --markdown, --output", [], {"parent": "cat:cli:7", "categoria": "cat:cli:7", "super": "cli"});
+add("seif admin promotion convergence", 4, "cmd", "Inspect candidate promotion convergence (read-only)", "--baseline, --delivery-evidence, --json, --promotion-target, --repository, --workspace", [], {"parent": "cat:cli:7", "categoria": "cat:cli:7", "super": "cli"});
+add("seif admin proxy", 4, "cmd", "Local-LLM (Ollama) proxy — native home pending (not a daemon capability)", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin publication publish", 4, "cmd", "Publish source only after canonical qualification", "--bundle, --context, --evidence, --ref, --remote, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin publication qualify", 4, "cmd", "Evaluate a verifier bundle against publication, promotion, installation, and deployment gates", "--bundle, --context, --json, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin seed amend", 4, "cmd", "(moved) append to a seed's _amendments[] — use `seif gov amend`", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin seed consume", 4, "cmd", "(deprecated) → `seif gov seed consume`", "--json, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin seed create", 4, "cmd", "(moved) create a seed — use `seif gov seed create`", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin seed list", 4, "cmd", "(deprecated) → `seif gov seed list`", "--json, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin session convert-ext", 4, "cmd", "Rename envelope-bearing session-*.json → session-*.seif (dry-run default)", "--apply, --json, --manifest-dir, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin session gc", 4, "cmd", "Inventory (dry-run) or archive legacy template-only session records", "--apply, --archive-dir, --json, --keep-since, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif admin watch", 4, "cmd", "File vigilant/watcher — engine-hosted; native register surface pending", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif artifact read", 4, "cmd", "Read a .seif artifact and output parsed frontmatter and JSON body", "--json", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:sign", "super": "cli"});
+add("seif autosign run", 4, "cmd", "Sign+publish one artifact if the autosign policy allows it", "--engine-url, --force, --key-file, --token, --token-file", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:autosign", "super": "cli"});
+add("seif autosign status", 4, "cmd", "Show autosign config state + recent results", "--limit", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:autosign", "super": "cli"});
+add("seif autosign watch", 4, "cmd", "Watch the workspace and auto-publish maintained artifacts (client-agnostic)", "--debounce, --engine-url", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:autosign", "super": "cli"});
+add("seif canonical-hash", 4, "cmd", "Compute a SEIF-EVIDENCE-v1 canonical hash", "", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:sign", "super": "cli"});
+add("seif checkout", 4, "cmd", "Check out a historical workspace rev into the live .seif/ (dirty-guard enforced)", "--dry-run, --force", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif compose align-ids", 4, "cmd", "Resolve human workspace slugs in the manifest to engine ws_* PKs", "--dry-run, --engine-url, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose doctor", 4, "cmd", "Migrate a pod to Option B: enforce object_model.share_allowlist", "--dry-run, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose init", 4, "cmd", "Initialize a pod: write seif-compose.json + create the pod store", "--dry-run, --engine-url, --from-marker, --greenfield, --pod-id, --pod-root, --pod-slug, --user-slug", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose migrate", 4, "cmd", "Migrate a legacy umbrella into a pod (manifest + .seif copy + init + doctor)", "--dry-run, --legacy-root, --pod-id, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose plan", 4, "cmd", "Plan a declarative context composition (read-only)", "--json, --workspace", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose ps", 4, "cmd", "Show pod status: per-image store/marker presence (+ --delta drift)", "--delta, --json, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose pull", 4, "cmd", "Pull the pod store HEAD + every image HEAD from the engine", "--dry-run, --engine-url, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "paid": true, "super": "cli"});
+add("seif compose push", 4, "cmd", "Push every image store + the pod store to the engine", "--dry-run, --engine-url, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "paid": true, "super": "cli"});
+add("seif compose up", 4, "cmd", "Bring the pod up: wire SEIF-LINKs and clone image members", "--dry-run, --pod-root, --skip-git, --skip-runtime", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif compose validate", 4, "cmd", "Validate seif-compose.json (hard errors exit non-zero)", "--json, --pod-root", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif config create-workspace", 4, "cmd", "Create a new sovereign Workspace from portable config", "--file", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config explain", 4, "cmd", "Explain portable configuration fields and defaults", "", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config get", 4, "cmd", "Print value at key", "", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config init", 4, "cmd", "Create a portable desired configuration", "--file, --force", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config list", 4, "cmd", "Show all keys and values", "--json", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config plan", 4, "cmd", "Compare desired configuration with current observations without mutation", "--file", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config resolve", 4, "cmd", "Resolve portable desired configuration against local observations", "--file", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config set", 4, "cmd", "Write value at key", "", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config show", 4, "cmd", "Show portable config orientation and current local Workspace binding", "--file, --json", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif config validate", 4, "cmd", "Validate a portable JSONC configuration", "--file", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif container-acknowledge", 4, "cmd", "Clear container-dirty.seif after reviewing local changes", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif contribute", 4, "cmd", "Capture a signal: classify + sign stdin, append to .seif/contributions/<module>.jsonl", "--classification, --json, --key-file, --metadata-file, --workspace, --workspace-id", [], {"parent": "cat:cli:5", "categoria": "cat:cli:5", "super": "cli"});
+add("seif documentation reconcile", 4, "cmd", "Reconcile source-owned documentation, health, drift, and the current docset", "--apply, --json, --objective, --target", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif embed verify", 4, "cmd", "Verify an embedded C2PA manifest (signature + hard binding)", "", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:publish", "super": "cli"});
+add("seif execution artifact qualify", 4, "cmd", "Observe and qualify a produced artifact without installing it", "--architecture, --artifact, --artifact-kind, --build-provenance-ref, --builder, --format, --installation-ref, --installed, --json, --media-type, --platform, --recipe-entrypoint, --recipe-name, --recipe-path, --repo, --source-checkout, --source-revision, --target-architecture, --target-node, --target-platform, --target-subject, --verification-pass, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif execution context", 4, "cmd", "Resolve canonical execution context for the current workspace and objective", "--fetch, --json, --objective, --repo, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif execution-trace", 4, "cmd", "Compose a read-only execution trace from explicit runtime references", "--cycle, --delivery, --evidence, --input, --objective, --observation", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif expand-source", 4, "cmd", "Observe one source-owned relation's bounded material (read-only)", "--candidate, --json, --objective, --relation, --target, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif gate emit-block", 4, "cmd", "Print the canonical block message for a reserved .seif/<subdir>/ and exit 2", "", [], {"parent": "cat:cli:7", "categoria": "cat:cli:7", "super": "cli"});
+add("seif go", 4, "cmd", "Contextual workspace navigation — where you are and what to do next", "--guided-navigation, --json, --objective, --profile, --target, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif inbox disable", 4, "cmd", "Remove a receptor registration", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif inbox enable", 4, "cmd", "Register this workspace as an inbox receptor on a named engine", "--allow-http, --engine-url, --name, --workspace-id", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif inbox list", 4, "cmd", "List all configured receptors (merged view)", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif inbox status", 4, "cmd", "Query the engine for pending inbound artifacts addressed to the receptor", "--token, --token-file", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif installation list", 4, "cmd", "List trusted installations registered to your principal", "--engine-url", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif installation register", 4, "cmd", "Generate installation keypair and register public key with the engine", "--engine-url, --force, --label", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif installation renew-session", 4, "cmd", "Renew the session token using the trusted installation credential (no browser)", "--engine-url", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif installation revoke", 4, "cmd", "Revoke a trusted installation credential", "--engine-url, --id", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif installation rotate", 4, "cmd", "Rotate the installation keypair (old key signs the rotation)", "--engine-url", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif key generate", 4, "cmd", "Generate an Ed25519 signing key under ~/.seif/keys/", "--force, --json, --output", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif key show", 4, "cmd", "Show the public key + key path", "--json", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif link add", 4, "cmd", "Register a peer workspace (creates stub import if missing)", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif link export-list", 4, "cmd", "List configured SEIF-LINK exports", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif link import-pull", 4, "cmd", "Pull a scoped, read-only export from a linked peer (SEIF-LINK phase B, §7.10)", "--engine-url, --from, --json, --peer, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif locus acquire", 4, "cmd", "Acquire one declared locus through a bounded read-only Product adapter", "--alias, --credential-profile, --endpoint, --expect-locus, --transport", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif locus self-report", 4, "cmd", "Emit this installation's canonical read-only locus self-report", "--json", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif log get", 4, "cmd", "Fetch a single transparency-log entry by id", "", [], {"parent": "cat:cli:11", "categoria": "cat:cli:11", "super": "cli"});
+add("seif log list", 4, "cmd", "List recent transparency-log entries", "--after-id, --all, --limit", [], {"parent": "cat:cli:11", "categoria": "cat:cli:11", "super": "cli"});
+add("seif log ping", 4, "cmd", "Probe the configured log endpoint (/healthz)", "", [], {"parent": "cat:cli:11", "categoria": "cat:cli:11", "super": "cli"});
+add("seif log verify", 4, "cmd", "Independently verify an entry's inclusion proof", "", [], {"parent": "cat:cli:11", "categoria": "cat:cli:11", "super": "cli"});
+add("seif mcp surface add", 4, "cmd", "Add an MCP acquisition surface", "--allow-http", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif mcp surface get", 4, "cmd", "Print the URL for a named MCP acquisition surface", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif mcp surface list", 4, "cmd", "List all configured MCP acquisition surfaces", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif mcp surface remove", 4, "cmd", "Remove an MCP acquisition surface", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif memory proposals", 4, "cmd", "List pending memory proposals awaiting review [free, local]", "--json, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif memory propose", 4, "cmd", "Propose a memory for owner review (autonomous-memory curation) [free, local]", "--by, --content, --description, --json, --name, --text, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif memory query", 4, "cmd", "Recall the most relevant memories + absorbed knowledge for a query [free, local]", "--embed-model, --include-deprecated, --json, --no-knowledge, --semantic, --top, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif memory reindex", 4, "cmd", "Rebuild the derived semantic embedding cache for memory query", "--verbose, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif memory review", 4, "cmd", "Approve (absorb) or reject a pending memory proposal [free, local]", "--approve, --json, --reason, --reject, --workspace", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif object-model farm-gc", 4, "cmd", "Remove stale hardlink farms whose owner pid is dead", "", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif object-model gc", 4, "cmd", "Prune the delta-log (drop old revs or orphaned blobs)", "--history-depth, --orphaned-only, --verify", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif object-model repair", 4, "cmd", "Scan the delta-log for corruption and quarantine broken revs", "--verify", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif objectmodel build", 4, "cmd", "Compute the merkle tree over .seif/ and write the shadow store", "--force, --json, --shadow, --workspace", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif objectmodel preflight", 4, "cmd", "Run client-side write-path gates (G0, secret-scan, G1, G3)", "--gates, --json, --shadow, --strict, --workspace", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif objectmodel verify", 4, "cmd", "Re-hash the live store and compare to the shadow nucleus", "--json, --shadow, --workspace", [], {"parent": "cat:cli:8", "categoria": "cat:cli:8", "super": "cli"});
+add("seif open-perspective", 4, "cmd", "Open one grounded Product perspective relation (read-only)", "--json, --objective, --relation, --target, --workspace", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif orchestrate init", 4, "cmd", "Create default orchestration.json if missing", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif quota", 4, "cmd", "Show current usage, limits, and tier [PAID — engine]", "--account, --engine-url, --json, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:11", "categoria": "cat:cli:11", "paid": true, "super": "cli"});
+add("seif remote add", 4, "cmd", "Add a remote", "--allow-http", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif remote get-default", 4, "cmd", "Print the resolved engine URL and its source", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif remote list", 4, "cmd", "List all remotes (merged view)", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif remote remove", 4, "cmd", "Remove a remote", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif remote rename", 4, "cmd", "Rename a remote", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif remote set-default", 4, "cmd", "Mark a remote as the default for its scope", "", [], {"parent": "cat:cli:3", "categoria": "cat:cli:3", "super": "cli"});
+add("seif render cursor-rules", 4, "cmd", "Refresh .cursor/rules/*.mdc from the active SEIF store (one-way)", "--dry-run, --json, --no-mcp, --workspace", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif role governance", 4, "cmd", "Print the hard rules for governance work", "--json", [], {"parent": "cat:cli:1", "categoria": "cat:cli:1", "super": "cli"});
+add("seif runtime attach", 4, "cmd", "Injection rank hints for an AI client (claude-code, cursor, …)", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control abandon", 4, "cmd", "Abandon one active unused WorkspaceResource claim", "--claim-id, --engine-url, --token, --token-file", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control admit", 4, "cmd", "Admit one exact WorkspaceResource claim", "--authenticated-caller, --authority-domain, --authorization-basis, --claim-id, --destination, --effect-class, --engine-url, --grant-id, --resource-key, --source-binding, --source-revision, --source-tree, --subject-id, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control bind", 4, "cmd", "Bind one exact WorkspaceResource subject", "--authority-domain, --effect-class, --engine-url, --relation, --resource-key, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control grant", 4, "cmd", "Create one exact WorkspaceResource grant", "--administrator, --authority-domain, --authorization-basis, --effect-class, --engine-url, --execution-principal, --subject-id, --token, --token-file", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control observe", 4, "cmd", "Observe one canonical WorkspaceResource claim", "--claim-id, --engine-url, --token, --token-file", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime authority-control revoke", 4, "cmd", "Revoke one exact grant identity", "--engine-url, --grant-id, --token, --token-file", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime heal", 4, "cmd", "Converge this machine's seif install to doctor-green (binary, PATH, hooks) [free, local]", "--dry-run, --json", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime identity", 4, "cmd", "Prove the exact running SEIF binary identity (path, version and sha256)", "--ensure", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime observation", 4, "cmd", "Return a factual point-in-time runtime topology observation", "--accepted-artifact, --workspace-root", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime operation", 4, "cmd", "Discover, qualify, or invoke a typed Product operation", "--build-product, --claim-reference, --content-digest, --correlation-id, --environment-ref, --materialization-postcondition, --mode, --oci-image-id, --operation, --owner-binding-reference, --platform-runtime-class, --principal, --reference, --request-id, --resource-key, --root, --session-id, --source-repository, --source-revision, --target-node-ref, --token, --token-file, --workspace-id, --workspace-root", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime proposal", 4, "cmd", "Interpret runtime observation into bounded candidate transitions", "--accepted-artifact, --workspace-root", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime reconcile-plan", 4, "cmd", "Derive a read-only multi-owner runtime reconciliation plan from JSON observations", "--input", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime request-execution", 4, "cmd", "Governed engine activation request (ENSURE_ENGINE_RUNTIME_ACTIVE) — re-resolves, requalifies, authorizes", "--controlled-subject, --desired, --principal, --proposal-basis, --proposal-coordinate, --token, --token-file", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime target-observation", 4, "cmd", "Return a fixed observation of the local Engine runtime subject", "", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif runtime up", 4, "cmd", "Activate / bootstrap the local engine (oracle-engine) container runtime", "--dry-run", [], {"parent": "cat:cli:9", "categoria": "cat:cli:9", "super": "cli"});
+add("seif session brief", 4, "cmd", "Point to governance rules on demand", "", [], {"parent": "cat:cli:5", "categoria": "cat:cli:5", "super": "cli"});
+add("seif verify-pins", 4, "cmd", "Alias for workspace pins verify", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif watermark embed", 4, "cmd", "Sign a watermark-embed envelope for a pre-watermarked audio pair", "--amplitude-db, --classification, --duration-ms, --engine-url, --format, --input, --json, --library-version, --output, --reps, --session, --symbols, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:sign", "paid": true, "super": "cli"});
+add("seif watermark extract", 4, "cmd", "Look up the signed envelope for a recovered watermarked audio", "--amplitude-db, --classification, --duration-ms, --engine-url, --format, --json, --library-version, --recovered, --reps, --session, --symbols, --token, --token-file, --workspace-id", [], {"parent": "cat:cli:2", "categoria": "cat:cli:2", "subgrupo": "sub:cat:cli:2:sign", "paid": true, "super": "cli"});
+add("seif workspace authority-bind", 4, "cmd", "Bind this workspace to a verified authority resolver", "--engine-url", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace authority-unbind", 4, "cmd", "Remove this workspace's explicit authority delegation", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace config init", 4, "cmd", "Create default workspace-config.json if missing", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace config show", 4, "cmd", "Print workspace-config.json", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace config validate", 4, "cmd", "Validate workspace-config.json", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace current", 4, "cmd", "Show the current consumer Workspace selection", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace describe", 4, "cmd", "Describe a locally known Workspace", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace list", 4, "cmd", "List locally known Workspaces", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace member add", 4, "cmd", "Declare a git clone (e.g. ../seif-cli) as a pinned member, without moving it", "--allow-unpublished, --name, --path", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace member list", 4, "cmd", "List members: name, path, pin, current HEAD and origin", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace member remove", 4, "cmd", "Remove a member declaration (the repository is never touched)", "", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace member sync-pointers", 4, "cmd", "Write/refresh .seif-pointer.json in every declared member, targeting this umbrella", "--dry-run, --force, --json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace pins repin", 4, "cmd", "Re-pin members (writes container-dirty.seif)", "--dry-run, --members, --reason", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace pins verify", 4, "cmd", "Compare member HEAD vs pin_commit", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace ref add", 4, "cmd", "Record a typed relationship to another workspace", "--locator, --relation, --workspace", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace ref list", 4, "cmd", "List typed workspace relationship records", "--workspace", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif workspace select", 4, "cmd", "Select a Workspace for this local consumer", "--json", [], {"parent": "cat:cli:4", "categoria": "cat:cli:4", "super": "cli"});
+add("seif wrapper antigravity post-tool-use", 4, "cmd", "PostToolUse hook: advisory (always emits {} per the agy contract)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper antigravity pre-invocation", 4, "cmd", "PreInvocation hook: preserve SEIF lifecycle effects and optional role context (reads agy JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper antigravity pre-tool-use", 4, "cmd", "PreToolUse hook: shell + classification gates for .seif/ workspace writes (reads agy JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper antigravity stop", 4, "cmd", "Stop hook: session-end closure + CIRCLE auto-sync when fully idle (reads agy JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper claude-code post-tool-use", 4, "cmd", "PostToolUse hook: model provenance capture and artifact ref recording (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper claude-code pre-tool-use", 4, "cmd", "PreToolUse hook: shell + classification gates + claim-conflict surface (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper claude-code session-end", 4, "cmd", "SessionEnd hook: closure/audit/absorb phases + local CIRCLE git commit (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper claude-code session-start", 4, "cmd", "SessionStart hook: emit SEIF context payload (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper claude-code user-prompt-submit", 4, "cmd", "UserPromptSubmit hook: lazy session materialization on first human prompt (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper cursor after-file-edit", 4, "cmd", "afterFileEdit hook: provenance-by-construction autosign trigger (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper cursor before-file-edit", 4, "cmd", "beforeFileEdit hook: advisory SEIF-CLAIM conflict notice (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper cursor session-start", 4, "cmd", "SessionStart hook: emit additional_context JSON (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper gemini before-tool", 4, "cmd", "BeforeTool hook: shell + classification gates for .seif/ workspace writes (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+add("seif wrapper gemini session-start", 4, "cmd", "SessionStart hook: emit SEIF context payload as additionalContext JSON (reads hook JSON on stdin)", "", [], {"parent": "cat:cli:10", "categoria": "cat:cli:10", "super": "cli"});
+
+// Subcomandos do motor SEIF ctx (internal/contextengine/seif-engine.mjs).
+add("seif ctx agents-md", 4, "cmd", "Gera ou atualiza seções de contexto em AGENTS.md.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx ask", 4, "cmd", "Consulta interativa ao motor de contexto (requer modelo configurado).", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx build", 4, "cmd", "Compila uma Build imutável do projeto ctx com digest.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx compass", 4, "cmd", "Mostra cobertura, espaço negativo e próximo passo para uma intenção no projeto ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx diff", 4, "cmd", "Compara mudanças de contexto entre revisões ou builds.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx doctor", 4, "cmd", "Diagnostica a saúde estrutural do projeto SEIF ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx export", 4, "cmd", "Exporta artefatos e bundle do projeto SEIF ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx find", 4, "cmd", "Busca materiais e chunks dentro do projeto SEIF ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx help", 4, "cmd", "Lista os subcomandos disponíveis do motor SEIF ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx init", 4, "cmd", "Inicializa um projeto SEIF ctx (seif.yaml, agents/, knowledge/, tests/).", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx learn", 4, "cmd", "Converte perguntas reais em cobertura, lacunas e testes de contexto.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx mcp", 4, "cmd", "Inicia o servidor MCP de contexto (seif ctx mcp) sobre stdio.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx mcp-api", 4, "cmd", "Expõe metadados da API MCP do motor de contexto.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx migration", 4, "cmd", "Fluxo guiado de migração/inventário (scan, plan, apply, docs).", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx pack", 4, "cmd", "Empacota o projeto SEIF ctx para distribuição.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx resolve", 4, "cmd", "Resolve contexto compilado para consumer e objective em JSON ou texto.", "--json, --project, --consumer, --objective", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx sweep", 4, "cmd", "Varre referências obsoletas ou materiais órfãos no projeto ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx test", 4, "cmd", "Executa os testes declarativos (*.ctx.md) do projeto SEIF ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx trace", 4, "cmd", "Inspeciona o trace de resolução do projeto ctx.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+add("seif ctx why", 4, "cmd", "Explica por que um material entrou ou foi omitido da seleção de contexto.", "--project", [], {"parent": "cat:cli:6", "categoria": "cat:cli:6", "super": "cli"});
+
+// ==================== GRUPOS PERSONALIZADOS ====================
+const GRUPOS_PERSONALIZADOS = {}; // id: { id, label, cor, tipo: "custom", nos: [] }
+
+// ==================== ARISTAS ====================
+const ARISTAS = [];
+function aresta(from, to, label="") {
+  ARISTAS.push({ from, to, label, arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)", highlight: "rgba(99,102,241,0.6)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+}
+
+aresta("seif init [path]", "seif key <generate|show>", "depois do init");
+aresta("seif key <generate|show>", "seif sign <file>", "chave para assinar");
+aresta("seif sign <file>", "seif publish <file>", "sign local, depois publica");
+aresta("seif publish <file>", "seif verify [frame-file|url|evidence-id]", "verifica o publicado");
+aresta("seif init [path]", "seif setup <adapter>", "wire do host de IA");
+aresta("seif config <get|set|list>", "seif config portable", "config local -> portável");
+aresta("seif workspace create <slug>", "seif workspace bind <workspace>", "criar -> vincular");
+aresta("seif workspace <list|current|select|describe>", "seif workspace set-type <umbrella|standalone|container>", "selecionar -> configurar");
+aresta("seif gov cycle <open|close|list>", "seif gov cycle decision-add <cycle-slug> <decision-id|path>", "ciclo -> decisão");
+aresta("seif gov decision <create|promote-retroactive|ratify|withdraw>", "seif gov memo ratify <memo-name>", "decisão -> memo");
+aresta("seif gov memo <new|update>", "seif gov memo publish <memo-file.md>", "criar -> publicar");
+aresta("seif ingest <source>", "seif compress <path>", "ingest -> compress");
+aresta("seif compress <path>", "seif extract <path>", "compress -> extract");
+aresta("seif extract <path>", "seif classify <file>", "extrair -> classificar");
+aresta("seif push", "seif pull", "push <-> pull");
+aresta("seif remote <add|list|remove|rename|get-default|set-default>", "seif push", "remoto -> push");
+aresta("seif audit-coherence", "seif audit-cross-refs", "coerência -> referências cruzadas");
+aresta("seif audit-discipline", "seif audit-layout", "disciplina -> layout");
+aresta("seif objectmodel <build|verify|preflight>", "seif object-model <repair|gc|farm-gc>", "build -> manutenção");
+aresta("seif status", "seif report", "status -> report");
+aresta("seif report", "seif recap", "report -> recap");
+
+// ==================== ESTADO ====================
+let nivelAtual = 0;
+let caminho = [];
+let filtroSuper = "todos";
+let selecionadoId = null;
+let legendaAberta = false;
+let grupoBoxAberto = false;
+
+let network = null;
+let nodes = null;
+let edges = null;
+
+// ==================== FUNÇÕES AUXILIARES ====================
+function obterCategoriasDeSuper(superId) {
+  return Object.values(CATEGORIAS).filter(c => c.super === superId);
+}
+
+function obterSubGruposDeCategoria(catId) {
+  return Object.values(SUBGRUPOS).filter(s => s.categoria === catId);
+}
+
+function obterComandosDeCategoria(catId, subgrupoId) {
+  return NOS.filter(n => n.nivel === 4 && n.categoria === catId &&
+    (subgrupoId ? n.subgrupo === subgrupoId : true) &&
+    (filtroSuper === "todos" || n.super === filtroSuper));
+}
+
+function obterFilhosDeNodo(idPai) {
+  const pai = [...NOS, ...Object.values(CATEGORIAS), ...Object.values(SUBGRUPOS), ...Object.values(SUPERGRUPOS), ...Object.values(GRUPOS_PERSONALIZADOS)].find(x => x.id === idPai);
+  if (!pai) return [];
+  if (pai.nivel === 2) {
+    // Categoria: mostrar sub-grupos se houver, senão comandos
+    const subs = obterSubGruposDeCategoria(idPai);
+    if (subs.length > 0) return subs;
+    return obterComandosDeCategoria(idPai);
+  }
+  if (pai.nivel === 3) {
+    // Sub-grupo: mostrar comandos desse sub-grupo
+    return obterComandosDeCategoria(pai.categoria, idPai);
+  }
+  if (pai.nivel === 4) {
+    // Comando/tool: mostrar flags e subfuncionalidades
+    const n = NOS.find(x => x.id === idPai);
+    const filhos = [];
+    if (n.flags) {
+      n.flags.split(/[,;]/).map(f => f.trim()).filter(Boolean).forEach((f, idx) => {
+        filhos.push({ id: idPai + "::flag::" + idx, label: f, nivel: 5, tipo: "flag", desc: "Flag do comando " + idPai, flags: "", sub: [], parent: idPai, categoria: n.categoria, paid: n.paid, skeleton: n.skeleton, engine: n.engine, local: n.local, super: n.super });
+      });
+    }
+    if (n.sub && n.sub.length) {
+      n.sub.forEach((s, i) => {
+        filhos.push({ id: idPai + "::sub::" + i, label: s.name, nivel: 5, tipo: "sub", desc: s.desc, flags: "", sub: [], parent: idPai, categoria: n.categoria, paid: n.paid, skeleton: n.skeleton, engine: n.engine, local: n.local, super: n.super });
+      });
+    }
+    return filhos;
+  }
+  return [];
+}
+
+function obterFilhoPorId(id) {
+  const partes = id.split("::");
+  if (partes.length < 3) return null;
+  const cmdId = partes[0], tipo = partes[1], idx = parseInt(partes[2], 10);
+  const cmd = NOS.find(n => n.id === cmdId);
+  if (!cmd) return null;
+  if (tipo === "flag" && cmd.flags) {
+    const flags = cmd.flags.split(/[,;]/).map(f => f.trim()).filter(Boolean);
+    const f = flags[idx];
+    if (!f) return null;
+    return { id: cmdId + "::flag::" + idx, label: f, nivel: 5, tipo: "flag", desc: "Flag do comando " + cmdId, flags: "", sub: [], parent: cmdId, categoria: cmd.categoria, paid: cmd.paid, skeleton: cmd.skeleton, engine: cmd.engine, local: cmd.local, super: cmd.super };
+  }
+  if (tipo === "sub" && cmd.sub && cmd.sub.length) {
+    const s = cmd.sub[idx];
+    if (!s) return null;
+    return { id: cmdId + "::sub::" + idx, label: s.name, nivel: 5, tipo: "sub", desc: s.desc, flags: "", sub: [], parent: cmdId, categoria: cmd.categoria, paid: cmd.paid, skeleton: cmd.skeleton, engine: cmd.engine, local: cmd.local, super: cmd.super };
+  }
+  return null;
+}
+
+// ==================== NAVEGAÇÃO ====================
+function montarBreadcrumb() {
+  const container = document.getElementById("bcConteudo");
+  container.innerHTML = "";
+  const raiz = document.createElement("div");
+  raiz.className = "bc-step" + (nivelAtual === 0 ? " active" : "");
+  raiz.innerHTML = '<span class="bc-level">0 · Raiz</span>Todos';
+  raiz.onclick = nivelRaiz;
+  container.appendChild(raiz);
+
+  caminho.forEach((id, idx) => {
+    const nivel = idx + 1;
+    let item = null;
+    if (nivel === 1) item = SUPERGRUPOS[id] || GRUPOS_PERSONALIZADOS[id];
+    if (nivel === 2) item = CATEGORIAS[id];
+    if (nivel === 3) item = SUBGRUPOS[id] || GRUPOS_PERSONALIZADOS[id];
+    if (nivel === 4) item = NOS.find(n => n.id === id);
+    if (!item) return;
+    const arrow = document.createElement("span");
+    arrow.className = "bc-arrow";
+    arrow.textContent = "›";
+    container.appendChild(arrow);
+    const step = document.createElement("div");
+    step.className = "bc-step" + (nivelAtual === nivel ? " active" : "");
+    const nivelNome = nivel===1?"Super-grupo": nivel===2?"Categoria": nivel===3?"Sub-grupo": nivel===4?"Comando/Tool": nivel===5?"Flag":"Subfuncionalidade";
+    step.innerHTML = '<span class="bc-level">' + nivel + ' · ' + nivelNome + '</span>' + item.label;
+    step.onclick = () => irParaNivel(idx);
+    container.appendChild(step);
+  });
+}
+
+function irParaNivel(index) {
+  caminho = caminho.slice(0, index + 1);
+  nivelAtual = caminho.length;
+  if (caminho.length === 0) { filtroSuper = "todos"; nivelAtual = 0; }
+  else if (caminho.length === 1) {
+    const item = SUPERGRUPOS[caminho[0]] || GRUPOS_PERSONALIZADOS[caminho[0]];
+    filtroSuper = item ? item.super : "todos";
+    nivelAtual = 1;
+  } else if (caminho.length === 2) {
+    const cat = CATEGORIAS[caminho[1]];
+    filtroSuper = cat ? cat.super : "todos";
+    nivelAtual = 2;
+  } else {
+    nivelAtual = caminho.length;
+  }
+  selecionadoId = null;
+  fecharPanel();
+  renderizar();
+  montarBreadcrumb();
+}
+
+function nivelRaiz() {
+  nivelAtual = 0; caminho = []; filtroSuper = "todos"; selecionadoId = null;
+  fecharPanel(); renderizar(); montarBreadcrumb();
+}
+
+function voltarNivel() {
+  if (nivelAtual <= 0) return;
+  caminho.pop();
+  nivelAtual = Math.max(0, caminho.length);
+  if (caminho.length === 0) { filtroSuper = "todos"; nivelAtual = 0; }
+  else if (caminho.length === 1) {
+    const item = SUPERGRUPOS[caminho[0]] || GRUPOS_PERSONALIZADOS[caminho[0]];
+    filtroSuper = item ? item.super : "todos";
+    nivelAtual = 1;
+  } else if (caminho.length === 2) {
+    const cat = CATEGORIAS[caminho[1]];
+    filtroSuper = cat ? cat.super : "todos";
+    nivelAtual = 2;
+  } else { nivelAtual = caminho.length; }
+  selecionadoId = null;
+  fecharPanel();
+  renderizar();
+  montarBreadcrumb();
+}
+
+function irParaSuperGrupo(sg) {
+  filtroSuper = sg;
+  if (sg === "todos") { nivelRaiz(); return; }
+  caminho = [sg];
+  nivelAtual = 1;
+  selecionadoId = null;
+  fecharPanel();
+  renderizar();
+  montarBreadcrumb();
+}
+
+function toggleLegenda() {
+  legendaAberta = !legendaAberta;
+  document.getElementById("legend").classList.toggle("show", legendaAberta);
+}
+
+function toggleGrupoBox() {
+  grupoBoxAberto = !grupoBoxAberto;
+  document.getElementById("grupoBox").classList.toggle("show", grupoBoxAberto);
+  if (grupoBoxAberto) renderizarGrupoBox();
+}
+
+function criarGrupoPersonalizado() {
+  const input = document.getElementById("novoGrupoNome");
+  const nome = input.value.trim();
+  if (!nome) return;
+  const id = "custom:" + nome.toLowerCase().replace(/\s+/g, "-");
+  GRUPOS_PERSONALIZADOS[id] = { id, label: nome, cor: "#c084fc", tipo: "custom", nos: [] };
+  input.value = "";
+  renderizarGrupoBox();
+}
+
+function renderizarGrupoBox() {
+  const container = document.getElementById("gruposLista");
+  container.innerHTML = "";
+  Object.values(GRUPOS_PERSONALIZADOS).forEach(g => {
+    const li = document.createElement("li");
+    li.innerHTML = g.label + ' <span class="remover" onclick="removerGrupoPersonalizado(\'' + g.id + '\')">×</span>';
+    li.onclick = (e) => { if (!e.target.classList.contains('remover')) irParaGrupoPersonalizado(g.id); };
+    container.appendChild(li);
+  });
+}
+
+function removerGrupoPersonalizado(id) {
+  delete GRUPOS_PERSONALIZADOS[id];
+  renderizarGrupoBox();
+}
+
+function irParaGrupoPersonalizado(id) {
+  filtroSuper = id;
+  caminho = [id];
+  nivelAtual = 1;
+  selecionadoId = null;
+  fecharPanel();
+  renderizar();
+  montarBreadcrumb();
+}
+
+// ==================== RENDER ====================
+function nosParaShow(lista) {
+  return lista.map(n => {
+    let cor = "#94a3b8";
+    if (n.tipo === "super") cor = n.cor;
+    else if (n.tipo === "categoria") cor = n.cor;
+    else if (n.tipo === "subgrupo") cor = n.cor;
+    else if (n.tipo === "custom") cor = n.cor;
+    else if (n.tipo === "tool") cor = n.engine ? "#6366f1" : "#22c55e";
+    else if (n.tipo === "cmd") { const cat = CATEGORIAS[n.categoria]; cor = cat ? cat.cor : "#9fd6ff"; }
+    else if (n.tipo === "flag") cor = "#86efac";
+    else if (n.tipo === "sub") cor = "#fde047";
+    if (n.skeleton) cor = "#64748b";
+    else if (n.paid) cor = "#f472b6";
+
+    let shape = n.tipo === "super" ? "ellipse" : (n.tipo === "categoria" ? "box" : (n.tipo === "subgrupo" ? "box" : (n.tipo === "cmd" || n.tipo === "tool") ? "box" : "ellipse"));
+    let size = n.tipo === "super" ? 30 : (n.tipo === "categoria" ? 26 : (n.tipo === "subgrupo" ? 24 : (n.tipo === "cmd" || n.tipo === "tool") ? 22 : 16));
+    let font = { color: "#0b0f19", size: n.tipo === "super" ? 15 : (n.tipo === "categoria" ? 13 : (n.tipo === "subgrupo" ? 12 : (n.tipo === "cmd" || n.tipo === "tool") ? 12 : 11)), bold: n.tipo === "super" || n.tipo === "categoria" || n.tipo === "subgrupo" || n.tipo === "cmd" || n.tipo === "tool" };
+
+    return { id: n.id, label: n.label, group: String(n.nivel), color: cor, shape, size, font, borderWidth: 2, borderWidthSelected: 3, title: n.desc, physics: false, nivel: n.nivel, tipo: n.tipo, desc: n.desc, flags: n.flags, sub: n.sub, paid: n.paid, skeleton: n.skeleton, engine: n.engine, local: n.local, categoria: n.categoria, super: n.super, parent: n.parent };
+  });
+}
+
+function renderizar() {
+  montarBreadcrumb();
+
+  const tit = nivelAtual === 0 ? "SEIF CLI — Grafo Hierárquico (Raiz)" :
+    nivelAtual === 1 ? "SEIF CLI — " + ((SUPERGRUPOS[caminho[0]] || GRUPOS_PERSONALIZADOS[caminho[0]])?.label || "") :
+    nivelAtual === 2 ? "SEIF CLI — " + (CATEGORIAS[caminho[1]]?.label || "") :
+    nivelAtual === 3 ? "SEIF CLI — " + ((SUBGRUPOS[caminho[2]] || GRUPOS_PERSONALIZADOS[caminho[2]])?.label || "") :
+    "SEIF CLI — Nível " + nivelAtual;
+  document.getElementById("toolbarTitulo").textContent = tit;
+
+  ["cli","mcp","todos"].forEach(sg => {
+    const btn = document.querySelector('button[onclick="irParaSuperGrupo(\''+sg+'\')"]');
+    if (btn) btn.classList.toggle("active", filtroSuper === sg);
+  });
+
+  const nosParaMostrar = [];
+  const arestasParaMostrar = [];
+
+  if (nivelAtual === 0) {
+    const sgs = Object.values(SUPERGRUPOS).filter(sg => filtroSuper === "todos" || sg.id === "super:"+filtroSuper);
+    sgs.forEach(sg => nosParaMostrar.push(sg));
+    // Também mostra grupos personalizados na raiz se filtro for todos
+    if (filtroSuper === "todos") {
+      Object.values(GRUPOS_PERSONALIZADOS).forEach(g => nosParaMostrar.push(g));
+    }
+    sgs.forEach(sg => {
+      obterCategoriasDeSuper(sg.id.replace("super:","")).forEach(c => {
+        nosParaMostrar.push(c);
+        arestasParaMostrar.push({ from: sg.id, to: c.id, label: "contém", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    });
+  } else if (nivelAtual === 1) {
+    const item = SUPERGRUPOS[caminho[0]] || GRUPOS_PERSONALIZADOS[caminho[0]];
+    if (item) nosParaMostrar.push(item);
+    if (item && item.super) {
+      // Super-grupo padrão: mostra suas categorias
+      obterCategoriasDeSuper(item.super).forEach(c => {
+        nosParaMostrar.push(c);
+        arestasParaMostrar.push({ from: item.id, to: c.id, label: "contém", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    } else if (item && item.tipo === "custom") {
+      // Grupo personalizado: mostra seus nós
+      item.nos.forEach(nid => {
+        const n = NOS.find(x => x.id === nid);
+        if (n) nosParaMostrar.push(n);
+      });
+    }
+  } else if (nivelAtual === 2) {
+    const catId = caminho[1];
+    const cat = CATEGORIAS[catId];
+    if (cat) nosParaMostrar.push(cat);
+    const subs = obterSubGruposDeCategoria(catId);
+    if (subs.length > 0) {
+      subs.forEach(s => {
+        nosParaMostrar.push(s);
+        arestasParaMostrar.push({ from: catId, to: s.id, label: "agrupa", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    } else {
+      obterComandosDeCategoria(catId).forEach(cmd => {
+        nosParaMostrar.push(cmd);
+        arestasParaMostrar.push({ from: catId, to: cmd.id, label: "possui", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    }
+  } else if (nivelAtual === 3) {
+    const subId = caminho[2];
+    const sub = SUBGRUPOS[subId] || GRUPOS_PERSONALIZADOS[subId];
+    if (sub) nosParaMostrar.push(sub);
+    if (sub && sub.categoria) {
+      obterComandosDeCategoria(sub.categoria, sub.id).forEach(cmd => {
+        nosParaMostrar.push(cmd);
+        arestasParaMostrar.push({ from: subId, to: cmd.id, label: "contém", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    }
+  } else if (nivelAtual >= 4) {
+    const cmdId = caminho[3];
+    const cmd = NOS.find(n => n.id === cmdId);
+    if (cmd) {
+      nosParaMostrar.push(cmd);
+      const filhos = obterFilhosDeNodo(cmdId);
+      filhos.forEach(f => {
+        nosParaMostrar.push(f);
+        arestasParaMostrar.push({ from: cmdId, to: f.id, label: "tem", arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)" }, dashes: false, font: { color: "#94a3b8", size: 10 } });
+      });
+    }
+  }
+
+  // Grid positioning
+  const cols = Math.ceil(Math.sqrt(nosParaMostrar.length)) || 1;
+  const cellW = 260, cellH = 110;
+  nosParaMostrar.forEach((n, i) => {
+    n.x = 150 + (i % cols) * cellW;
+    n.y = 120 + Math.floor(i / cols) * cellH;
+  });
+
+  if (!network) {
+    const data = {
+      nodes: nosParaMostrar.map((n) => { const base = nosParaShow([n])[0]; return { ...base, x: n.x, y: n.y }; }),
+      edges: arestasParaMostrar,
+    };
+    initNetwork(data);
+  } else {
+    const nodeIds = new Set(nosParaMostrar.map(n => n.id));
+    nodes.forEach(n => { if (!nodeIds.has(n.id)) nodes.remove(n.id); });
+    nosParaMostrar.forEach(n => {
+      const existing = nodes.get(n.id);
+      const nodeData = nosParaShow([n])[0];
+      if (existing) nodes.update({ id: n.id, ...nodeData, x: n.x, y: n.y });
+      else nodes.add({ ...nodeData, x: n.x, y: n.y });
+    });
+    edges.clear();
+    if (arestasParaMostrar.length) edges.add(arestasParaMostrar);
+    network.fit();
+  }
+}
+
+function arestaObj(from, to, label) {
+  return { from, to, label, arrows: "to", smooth: { type: "cubic", roundness: 0.2 }, width: 2, color: { color: "rgba(148,163,184,0.3)", highlight: "rgba(99,102,241,0.6)" }, dashes: false, font: { color: "#94a3b8", size: 10 } };
+}
+
+function initNetwork(data) {
+  const container = document.getElementById("net");
+  nodes = new vis.DataSet(data.nodes);
+  edges = new vis.DataSet(data.edges);
+  network = new vis.Network(container, { nodes, edges }, {
+    nodes: { borderWidth: 2, shadow: true, font: { size: 13, color: "#e8eaf2" } },
+    edges: { smooth: { type: "cubic", roundness: 0.2 }, shadow: false },
+    interaction: { hover: true, tooltipDelay: 150, dragNodes: true, dragEdges: false, selectable: true, multiselect: false, navigationButtons: true, keyboard: true },
+    physics: { enabled: false },
+    layout: { randomSeed: 42 },
+    groups: { 0: { color: "#9fd6ff" }, 1: { color: "#3b82f6" }, 2: { color: "#a5b4fc" }, 3: { color: "#fbbf24" }, 4: { color: "#86efac" }, 5: { color: "#fde047" } },
+    configure: { enabled: false },
+  });
+
+  network.on("click", (params) => {
+    if (params.nodes.length === 0) { fecharPanel(); return; }
+    const id = params.nodes[0];
+    const nodo = nodes.get(id);
+    if (!nodo) return;
+    selecionadoId = id;
+    abrirPanel(nodo);
+  });
+
+  network.on("doubleClick", (params) => {
+    if (params.nodes.length === 0) return;
+    const id = params.nodes[0];
+    const nodo = nodes.get(id);
+    if (!nodo) return;
+    if (nodo.nivel === 1) {
+      caminho = [id];
+      nivelAtual = 1;
+      filtroSuper = nodo.super || "todos";
+      selecionadoId = null;
+      fecharPanel();
+      renderizar();
+      montarBreadcrumb();
+    } else if (nodo.nivel === 2) {
+      caminho = [caminho[0] || "", id];
+      nivelAtual = 2;
+      const cat = CATEGORIAS[id];
+      filtroSuper = cat ? cat.super : filtroSuper;
+      selecionadoId = null;
+      fecharPanel();
+      renderizar();
+      montarBreadcrumb();
+    } else if (nodo.nivel === 3) {
+      caminho.push(id);
+      nivelAtual = 3;
+      selecionadoId = null;
+      fecharPanel();
+      renderizar();
+      montarBreadcrumb();
+    } else if (nodo.nivel === 4) {
+      caminho.push(id);
+      nivelAtual = 4;
+      selecionadoId = null;
+      fecharPanel();
+      renderizar();
+      montarBreadcrumb();
+    } else {
+      selecionadoId = id;
+      abrirPanel(nodo);
+    }
+  });
+}
+
+function abrirPanel(n) {
+  const p = document.getElementById("panel");
+  const elTitulo = document.getElementById("panelTitulo");
+  const elSub = document.getElementById("panelSub");
+  const elDesc = document.getElementById("panelDesc");
+  const elFlags = document.getElementById("panelFlags");
+  const elSubfeat = document.getElementById("panelSubfeat");
+  const elChildren = document.getElementById("panelChildren");
+
+  elTitulo.textContent = n.label;
+  let tipoTexto = "";
+  let tagsHtml = "";
+  if (n.tipo === "super") { tipoTexto = "Super-grupo (Nível 1)"; tagsHtml = '<span class="tag">' + n.label + '</span>'; }
+  else if (n.tipo === "categoria") { tipoTexto = "Categoria (Nível 2)"; tagsHtml = '<span class="tag">' + (n.super === "mcp" ? "MCP Server" : "CLI Cobra") + '</span>'; }
+  else if (n.tipo === "subgrupo") { tipoTexto = "Sub-grupo (Nível 3)"; tagsHtml = '<span class="tag">Categoria: ' + n.categoria + '</span>'; }
+  else if (n.tipo === "custom") { tipoTexto = "Grupo Personalizado (Nível 1)"; tagsHtml = '<span class="tag custom">Custom</span>'; }
+  else if (n.tipo === "tool") { tipoTexto = "MCP Tool (Nível 4)"; tagsHtml = '<span class="tag ' + (n.engine ? "engine" : "local") + '">' + (n.engine ? "engine/token-gated" : "local/free") + '</span>' + (n.paid ? '<span class="tag paid">PAGO</span>' : '') + (n.skeleton ? '<span class="tag skeleton">ESQUELETO</span>' : ''); }
+  else if (n.tipo === "cmd") { tipoTexto = "Comando CLI (Nível 4)"; tagsHtml = '<span class="tag">CLI Cobra</span>' + (n.paid ? '<span class="tag paid">PAGO</span>' : '') + (n.skeleton ? '<span class="tag skeleton">ESQUELETO</span>' : ''); }
+  else if (n.tipo === "flag") { tipoTexto = "Flag / Subcomando (Nível 5)"; }
+  else if (n.tipo === "sub") { tipoTexto = "Subfuncionalidade (Nível 5)"; }
+  elSub.innerHTML = tipoTexto ? '<strong>' + tipoTexto + '</strong>' : '';
+  elSub.innerHTML += tagsHtml ? '  ' + tagsHtml : '';
+  elDesc.textContent = n.desc || "Sem descrição disponível.";
+
+  if (n.tipo === "cmd" || n.tipo === "tool") {
+    elFlags.innerHTML = n.flags ? '<div class="flags-title">Flags / Subcomandos</div><div class="flags">' + n.flags.split(/[,;]/).map(f => f.trim()).filter(Boolean).map(f => '<span class="tag">' + f + '</span>').join("") + '</div>' : '';
+  } else elFlags.innerHTML = "";
+
+  if (n.sub && n.sub.length) {
+    elSubfeat.innerHTML = '<div class="sub-title">Subfuncionalidades (o que se propõe a fazer):</div><div class="sub-list">' + n.sub.map(s => '<div class="sub-item"><span class="name">• ' + s.name + '</span> — ' + s.desc + '</div>').join("") + '</div>';
+  } else elSubfeat.innerHTML = "";
+
+  const filhos = obterFilhosDeNodo(n.id);
+  if (filhos.length > 0) {
+    elChildren.innerHTML = '<div class="children-title">Nível abaixo — duplo clique para descer:</div><div class="children-list">' + filhos.map(f => '<span class="child-chip" title="' + (f.desc||"") + '">' + f.label + '</span>').join("") + '</div>';
+  } else elChildren.innerHTML = "";
+
+  p.classList.add("show");
+}
+
+function fecharPanel() {
+  document.getElementById("panel").classList.remove("show");
+}
+
+window.voltarNivel = voltarNivel;
+window.nivelRaiz = nivelRaiz;
+window.irParaSuperGrupo = irParaSuperGrupo;
+window.toggleLegenda = toggleLegenda;
+window.toggleGrupoBox = toggleGrupoBox;
+window.criarGrupoPersonalizado = criarGrupoPersonalizado;
+window.removerGrupoPersonalizado = removerGrupoPersonalizado;
+window.irParaGrupoPersonalizado = irParaGrupoPersonalizado;
+window.limparArestas = function() { if (!edges) return; edges.clear(); if (network) network.fit(); };
+window.irParaNivel = irParaNivel;
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharPanel(); });
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", renderizar);
+} else {
+  renderizar();
+}
+</script>
+</body>
+</html>

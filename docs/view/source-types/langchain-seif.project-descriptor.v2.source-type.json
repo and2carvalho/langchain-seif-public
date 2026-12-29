@@ -1,0 +1,838 @@
+{
+  "schema": "seif.view-source-type.v1",
+  "id": "langchain-seif.project-descriptor.v2",
+  "version": "2.1.0",
+  "title": "Descritor de um projeto langchain-seif",
+  "description": "Descritor neutro: equipes, agentes, objetivos, pendências, releases, views e as operações que o projeto declara. Só leitura.",
+  "producer": {
+    "name": "langchain-seif",
+    "adapter": "http-json"
+  },
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "preflight": {
+        "type": "boolean"
+      }
+    }
+  },
+  "response": {
+    "format": "langchain-seif.project-descriptor.v2",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "formato": {
+          "const": "langchain-seif.project-descriptor.v2"
+        },
+        "projeto": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "string"
+            },
+            "nome": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "formato_versao": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "seif_habilitado": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "tipo": {
+          "type": "string"
+        },
+        "membros": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "caminho": {
+                "type": "string"
+              },
+              "digest_esperado": {
+                "type": "string"
+              },
+              "papel": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "destinos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tipo": {
+                "type": "string"
+              },
+              "modo": {
+                "type": "string"
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "equipes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "db_id": {
+                "type": "integer"
+              },
+              "nome": {
+                "type": "string"
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "db_id": {
+                      "type": "integer"
+                    },
+                    "agente": {
+                      "type": "string"
+                    },
+                    "consumer_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "objetivos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "db_id": {
+                            "type": "integer"
+                          },
+                          "nome": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "agente"
+                  ]
+                }
+              },
+              "preflight": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "agentes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "agente": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "nome"
+            ]
+          }
+        },
+        "aceites": {
+          "type": "object",
+          "properties": {
+            "pendentes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "pendentes"
+          ]
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "liberado": {
+              "type": "integer"
+            },
+            "quarentena": {
+              "type": "integer"
+            },
+            "bloqueado": {
+              "type": "integer"
+            },
+            "obsoletas": {
+              "type": "integer"
+            },
+            "nao_classificadas": {
+              "type": "integer"
+            }
+          }
+        },
+        "releases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "pasta": {
+                "type": "string"
+              },
+              "integridade_interna": {
+                "type": "boolean"
+              },
+              "digest_declarado": {
+                "type": "string"
+              },
+              "policy_digest": {
+                "type": "string"
+              },
+              "motivo": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pasta",
+              "integridade_interna"
+            ]
+          }
+        },
+        "pendente": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "motivo": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tipo",
+              "ref",
+              "motivo"
+            ]
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "detail"
+            ]
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "effect": {
+                "type": "string"
+              },
+              "gate": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "availability": {
+                "type": "string"
+              },
+              "reason_code": {
+                "type": "string"
+              },
+              "surface": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "effect",
+              "gate",
+              "availability",
+              "surface"
+            ]
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "arquivo": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "versao": {
+                "type": "integer"
+              },
+              "titulo": {
+                "type": "string"
+              },
+              "valida": {
+                "type": "boolean"
+              },
+              "codigos": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "digest": {
+                "type": "string"
+              },
+              "aceite_local": {
+                "type": "boolean"
+              },
+              "manifesto": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "arquivo",
+              "id",
+              "valida",
+              "codigos",
+              "aceite_local"
+            ]
+          }
+        }
+      },
+      "required": [
+        "formato",
+        "projeto",
+        "tipo",
+        "equipes",
+        "aceites",
+        "tools",
+        "releases",
+        "pendente",
+        "unknowns",
+        "operations"
+      ]
+    }
+  },
+  "outputs": {
+    "project": {
+      "shape": "record",
+      "title": "Projeto",
+      "path": "projeto",
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "teams": {
+      "shape": "table",
+      "title": "Equipes",
+      "path": "equipes",
+      "fields": {
+        "id": "id",
+        "label": "nome"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "tools": {
+      "shape": "record",
+      "title": "Tools por liberação",
+      "path": "tools",
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "releases": {
+      "shape": "table",
+      "title": "Releases locais",
+      "path": "releases",
+      "fields": {
+        "id": "id",
+        "label": "pasta"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "pending": {
+      "shape": "table",
+      "title": "Pendências",
+      "path": "pendente",
+      "fields": {
+        "id": "ref",
+        "label": "motivo",
+        "kind": "tipo"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "views": {
+      "shape": "table",
+      "title": "Views do projeto",
+      "path": "views",
+      "fields": {
+        "id": "id",
+        "label": "titulo"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "operations": {
+      "shape": "operations",
+      "title": "Operações declaradas",
+      "path": "operations",
+      "fields": {
+        "id": "id",
+        "label": "id",
+        "kind": "effect",
+        "status": "availability"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "unknowns": {
+      "shape": "table",
+      "title": "Desconhecidos",
+      "path": "unknowns",
+      "fields": {
+        "id": "code",
+        "label": "detail"
+      },
+      "epistemic": {
+        "default": "UNKNOWN"
+      }
+    }
+  },
+  "freshness": {
+    "observed_at": {
+      "from": "resolver"
+    },
+    "max_age_seconds": 600
+  },
+  "operations": [
+    {
+      "id": "projeto.descritor.ler",
+      "label": "Projeto descritor ler",
+      "effect": "read"
+    },
+    {
+      "id": "projeto.grafo.ler",
+      "label": "Projeto grafo ler",
+      "effect": "read"
+    },
+    {
+      "id": "execucao.listar",
+      "label": "Execucao listar",
+      "effect": "read"
+    },
+    {
+      "id": "execucao.ler",
+      "label": "Execucao ler",
+      "effect": "read"
+    },
+    {
+      "id": "view.salvar",
+      "label": "View salvar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "view.pacote.ler",
+      "label": "View pacote ler",
+      "effect": "read"
+    },
+    {
+      "id": "view.pacote.exportar",
+      "label": "View pacote exportar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "aprovacao.listar",
+      "label": "Aprovacao listar",
+      "effect": "read"
+    },
+    {
+      "id": "aprovacao.ler",
+      "label": "Aprovacao ler",
+      "effect": "read"
+    },
+    {
+      "id": "aprovacao.decidir",
+      "label": "Aprovacao decidir",
+      "effect": "write_local",
+      "description": "Decide uma escrita pendente (effect approve no descritor)",
+      "gate": "approver"
+    },
+    {
+      "id": "categoria.criar",
+      "label": "Categoria criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "subgrupo.criar",
+      "label": "Subgrupo criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "comando.criar",
+      "label": "Comando criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "comando.atualizar",
+      "label": "Comando atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "relacao.criar",
+      "label": "Relacao criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.criar",
+      "label": "Equipe criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.atualizar",
+      "label": "Equipe atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.comando.associar",
+      "label": "Equipe comando associar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.comando.desassociar",
+      "label": "Equipe comando desassociar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "grupo.criar",
+      "label": "Grupo criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "agente.criar",
+      "label": "Agente criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "objetivo.criar",
+      "label": "Objetivo criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "objetivo.comando.associar",
+      "label": "Objetivo comando associar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "capacidade.criar",
+      "label": "Capacidade criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "agente.capacidade.associar",
+      "label": "Agente capacidade associar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "invariante.criar",
+      "label": "Invariante criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.invariante.associar",
+      "label": "Equipe invariante associar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "comando.classificar",
+      "label": "Comando classificar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "fonte.criar",
+      "label": "Fonte criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "fonte.atualizar",
+      "label": "Fonte atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "fonte.importar",
+      "label": "Fonte importar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "toolkit.criar",
+      "label": "Toolkit criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "toolkit.atualizar",
+      "label": "Toolkit atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "toolkit.excluir",
+      "label": "Toolkit excluir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.toolkit.associar",
+      "label": "Equipe toolkit associar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.toolkit.substituir",
+      "label": "Equipe toolkit substituir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "perfil.criar",
+      "label": "Perfil criar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "perfil.atualizar",
+      "label": "Perfil atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "perfil.excluir",
+      "label": "Perfil excluir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "objetivo.perfil.definir",
+      "label": "Objetivo perfil definir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "ligacao.definir",
+      "label": "Ligacao definir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "ligacao.remover",
+      "label": "Ligacao remover",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "fluxo.salvar",
+      "label": "Fluxo salvar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "fluxo.remover",
+      "label": "Fluxo remover",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.pacote.exportar",
+      "label": "Equipe pacote exportar",
+      "effect": "read"
+    },
+    {
+      "id": "equipe.pacote.importar",
+      "label": "Equipe pacote importar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "equipe.vocabulario.atualizar",
+      "label": "Equipe vocabulario atualizar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "projeto.diff",
+      "label": "Projeto diff",
+      "effect": "read"
+    },
+    {
+      "id": "projeto.reconstruir",
+      "label": "Projeto reconstruir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "projeto.aceitar",
+      "label": "Projeto aceitar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "projeto.liberar",
+      "label": "Projeto liberar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "projeto.aprovador.adicionar",
+      "label": "Projeto aprovador adicionar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "projeto.token.gerar",
+      "label": "Projeto token gerar",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "release.construir",
+      "label": "Release construir",
+      "effect": "write_local",
+      "gate": "operator"
+    },
+    {
+      "id": "release.verificar",
+      "label": "Release verificar",
+      "effect": "read"
+    },
+    {
+      "id": "release.ancora",
+      "label": "Release ancora",
+      "effect": "read"
+    },
+    {
+      "id": "execucao.verificar",
+      "label": "Execucao verificar",
+      "effect": "read"
+    }
+  ]
+}

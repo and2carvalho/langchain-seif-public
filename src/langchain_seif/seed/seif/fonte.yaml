@@ -1,0 +1,8 @@
+id: seif
+tipo: cli+mcp-stdio
+confianca: proprio
+comando: seif
+env_refs:
+  - SEIF_NODE
+  - PATH
+  - HOME

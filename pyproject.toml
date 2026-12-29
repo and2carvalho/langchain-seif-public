@@ -1,0 +1,100 @@
+[project]
+name = "langchain-seif"
+version = "0.1.0"
+description = "Governed LangChain and LangGraph agent framework with optional SEIF protocol adapters."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "SEIF", email = "contato@seifprotocol.com" }]
+keywords = ["langchain", "langgraph", "seif", "mcp", "agents", "governance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi>=0.165.0",
+    "fastmcp>=4.2.6,<5",
+    "httpx",
+    "jsonschema",
+    "langchain>=1.5.2,<2",
+    "langchain-core>=1.9.0,<2",
+    "langchain-openai",
+    "langchain[mcp]",
+    "langgraph>=1.2.25",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "langgraph-checkpoint-postgres>=3.0.0",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.14.4",
+    "pydantic-settings",
+    "pyyaml",
+    "sqlalchemy>=2",
+    "typer>=0.29.3",
+    "uvicorn>=0.55.0",
+    "alembic>=1.14",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project.urls]
+Homepage = "https://seifprotocol.com"
+Documentation = "https://seifprotocol.com/docs"
+Repository = "https://github.com/and2carvalho/langchain-seif-public"
+Issues = "https://github.com/and2carvalho/langchain-seif-public/issues"
+
+[project.scripts]
+langchain-seif = "langchain_seif.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+    "jsonschema",
+    "ruff",
+    "pytest-cov>=7.1.0",
+    "jcs>=0.3.0",
+]
+observabilidade = [
+    "langfuse>=5.3,<6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "seif: testes que exigem o binário real `seif` (ignorados se não existirem)",
+]
+
+[tool.uv]
+package = true
+# Os testes de observabilidade usam o Langfuse e o OpenTelemetry: `uv sync` já instala os dois grupos.
+default-groups = ["dev", "observabilidade"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["langchain_seif*"]
+
+[tool.coverage.run]
+source = ["langchain_seif"]
+omit = ["*/seed/*"]
+
+[tool.coverage.report]
+skip_empty = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/langchain_seif/defaults/assets/skills/seif-asset-promotion/scripts/promote-ratified-assets.py" = ["I001"]
+
+[tool.setuptools.package-data]
+langchain_seif = ["seed/seif/*", "seed/seif/catalogo/*.json", "seed/skills/*/SKILL.md", "seed/grafos/*.yaml", "seed/fluxos/*.yaml", "seed/protocolo.yaml", "contratos/view/v1/*.json", "contratos/spatial_profile/v1/*", "defaults/collection.json", "defaults/collection.schema.json", "defaults/assets/skills/*/SKILL.md", "defaults/assets/skills/*/scripts/*.py", "migrations/*.py", "migrations/*.mako", "migrations/versions/*.py"]

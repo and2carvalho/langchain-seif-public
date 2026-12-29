@@ -1,0 +1,297 @@
+{
+  "NOS": [
+    {
+      "id": "seif report",
+      "label": "seif report",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Snapshot estruturado do workspace: identidade, pendentes, ciclos, memória, auditoria, contadores pagos (seção opcional, soft-skip sem credenciais engine). Público vs auditor, shapes de contagem vs seções.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif recap",
+      "label": "seif recap",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Narrativa time-windowed ('o que eu e minha IA fizemos desde X') a partir de registros já capturados (ciclos abertos/selados, sessões, decisões). Vira standup, relatório de gerente ou changelog.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif status",
+      "label": "seif status",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Probe de runtime (contagens, estado).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif log <list|get|verify|ping>",
+      "label": "seif log <list|get|verify|ping>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Log: list/get/verify/ping. Modo workspace + modo artifact-local (Phase B-early).",
+      "flags": "",
+      "sub": [
+        {
+          "name": "list",
+          "desc": "Lista entradas de log."
+        },
+        {
+          "name": "get",
+          "desc": "Obtém entrada de log específica."
+        },
+        {
+          "name": "verify",
+          "desc": "Verifica integridade de entrada de log."
+        },
+        {
+          "name": "ping",
+          "desc": "Testa conectividade com o log de transparência."
+        }
+      ],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif diff <ref1> <ref2>",
+      "label": "seif diff <ref1> <ref2>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Compara dois refs de artefato SEIF (modo artifact-local, free). Refs: cycle:<id>, pending:<id>, decision:<slug>, memo:<name> (deferido). Saídas: unified, structural-json, --json.",
+      "flags": "",
+      "sub": [
+        {
+          "name": "unified",
+          "desc": "Diff unificado estilo textual."
+        },
+        {
+          "name": "structural-json",
+          "desc": "Diff estruturado em JSON."
+        },
+        {
+          "name": "--json",
+          "desc": "Saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif inbox",
+      "label": "seif inbox",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Configuração de receptor passivo (c273 Wave 10): declarações de receptor (lado recebedor de distribuição assimétrica). Engine status round-trip (GET /v1/inbox/<workspace_id>).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif how \"<intent>\"",
+      "label": "seif how \"<intent>\"",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Encontra os verbos SEIF mais relevantes para uma intenção em linguagem natural [free, local].",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif orient",
+      "label": "seif orient",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Orientação convention-first do workspace — sem IDs requeridos.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif log get",
+      "label": "seif log get",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Fetch a single transparency-log entry by id",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif log list",
+      "label": "seif log list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List recent transparency-log entries",
+      "flags": "--after-id, --all, --limit",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif log ping",
+      "label": "seif log ping",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Probe the configured log endpoint (/healthz)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif log verify",
+      "label": "seif log verify",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Independently verify an entry's inclusion proof",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif quota",
+      "label": "seif quota",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show current usage, limits, and tier [PAID — engine]",
+      "flags": "--account, --engine-url, --json, --token, --token-file, --workspace-id",
+      "sub": [],
+      "parent": "cat:cli:11",
+      "categoria": "cat:cli:11",
+      "subgrupo": null,
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif status",
+      "to": "seif report",
+      "label": "status -> report",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif report",
+      "to": "seif recap",
+      "label": "report -> recap",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

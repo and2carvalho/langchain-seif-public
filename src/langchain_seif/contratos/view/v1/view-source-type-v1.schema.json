@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/view/view-source-type-v1.schema.json",
+  "title": "SEIF candidate source type seif.view-source-type.v1",
+  "description": "What a data producer publishes so that a view can read it: parameters, the schema of the response, the shapes it offers, freshness and the operations it declares. It carries no address and no credential. A player uses a source type only from its trusted registry, installed by the operator (R24). Shape only: R22 of seif-protocol/spec/core/view-manifest.md is normative too.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "producer",
+    "params",
+    "response",
+    "outputs",
+    "freshness",
+    "operations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seif.view-source-type.v1"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/SourceTypeId"
+    },
+    "version": {
+      "description": "Version of this definition, MAJOR.MINOR.PATCH. MAJOR equals the v<n> of the id (R22). A package requires a source type by id, version and digest (R24).",
+      "$ref": "common.schema.json#/$defs/SemVer"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/Title"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/Description"
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "adapter"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "adapter": {
+          "description": "Adapter class the player's resolver uses. The address lives in the local binding.",
+          "enum": [
+            "seif.graph",
+            "seif.inspect",
+            "http-json",
+            "file-json",
+            "langchain-seif"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "params": {
+      "$ref": "common.schema.json#/$defs/ClosedObjectSchema"
+    },
+    "variables": {
+      "description": "Parameters that a view may bind to a variable, and the variable types allowed for each.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/ParamName"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "common.schema.json#/$defs/VariableType"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format"
+      ],
+      "properties": {
+        "format": {
+          "$ref": "common.schema.json#/$defs/WireFormat"
+        },
+        "schema": {
+          "$ref": "common.schema.json#/$defs/EmbeddedSchema"
+        },
+        "registry": {
+          "description": "Name of a wire schema in a SEIF schema registry (wire_schemas of a registry.json).",
+          "$ref": "common.schema.json#/$defs/WireFormat"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "schema"
+          ]
+        },
+        {
+          "required": [
+            "registry"
+          ]
+        }
+      ]
+    },
+    "outputs": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Output"
+      }
+    },
+    "freshness": {
+      "$ref": "#/$defs/Freshness"
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/Operation"
+      }
+    },
+    "dynamic_operations": {
+      "description": "Operations that the response itself lists (as in seif.inspect.v2). They are resolved at read time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "common.schema.json#/$defs/FieldPath"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape",
+        "epistemic"
+      ],
+      "properties": {
+        "shape": {
+          "$ref": "common.schema.json#/$defs/Shape"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "path": {
+          "description": "Where the output sits in the response. Absent: the whole response.",
+          "$ref": "common.schema.json#/$defs/FieldPath"
+        },
+        "fields": {
+          "description": "Which response fields play the roles of the shape.",
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "enum": [
+              "id",
+              "label",
+              "kind",
+              "time",
+              "value",
+              "max",
+              "status",
+              "epistemic",
+              "nodes",
+              "edges",
+              "edge_from",
+              "edge_to",
+              "edge_relation",
+              "containment"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/FieldPath"
+          }
+        },
+        "epistemic": {
+          "description": "Epistemic state of the data (D8). field: per item; default: when the item does not carry one.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default"
+          ],
+          "properties": {
+            "default": {
+              "$ref": "common.schema.json#/$defs/Epistemic"
+            },
+            "field": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            }
+          }
+        },
+        "freshness": {
+          "$ref": "#/$defs/Freshness"
+        }
+      }
+    },
+    "Freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_at",
+        "max_age_seconds"
+      ],
+      "properties": {
+        "observed_at": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from"
+              ],
+              "properties": {
+                "from": {
+                  "const": "resolver"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "field"
+              ],
+              "properties": {
+                "from": {
+                  "const": "response"
+                },
+                "field": {
+                  "$ref": "common.schema.json#/$defs/FieldPath"
+                }
+              }
+            }
+          ]
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2592000
+        }
+      }
+    },
+    "Operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "effect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/OperationId"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/Description"
+        },
+        "effect": {
+          "$ref": "common.schema.json#/$defs/Effect"
+        },
+        "gate": {
+          "description": "Identifier of the gate the producer enforces before the effect (an approver role, an operator token). Never a command.",
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "if": {
+        "properties": {
+          "effect": {
+            "const": "read"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gate": false
+        }
+      }
+    }
+  }
+}

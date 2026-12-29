@@ -1,0 +1,85 @@
+versao: 1
+padroes:
+  mcp:
+    efeito: write
+    aprovacao: humana
+    motivo: Escrita presumida até classificação explícita.
+    revisor: padrão
+    data: null
+  cli:
+    efeito: write
+    aprovacao: humana
+    motivo: Escrita presumida até classificação explícita.
+    revisor: padrão
+    data: null
+classificacoes:
+  artifact_read:
+    tipo: mcp
+    nome: artifact_read
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  memory_query:
+    tipo: mcp
+    nome: memory_query
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: recall.Query com Reinforce:true; memory.ReinforceHits regrava
+      relevance nos arquivos de memória sob lock (memory/reinforce.go:24-50) e mapper.json
+      (mapper.go:338-346).'
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif doctor:
+    tipo: cli
+    nome: seif doctor
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Diagnóstico em modo dry-run (cycle.GC sem Apply); só executa sondas --version.
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif status:
+    tipo: cli
+    nome: seif status
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Leitura local (internal/status sem escrita).
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif orient:
+    tipo: cli
+    nome: seif orient
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Lê o contexto, o socket do daemon e o git; com pod declarado, GET ao engine.
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif memory query:
+    tipo: cli
+    nome: seif memory query
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Reinforce:true (cli/memory_query.go:62); memory.ReinforceHits
+      regrava relevance sob lock de escrita (memory/reinforce.go:24-60).'
+    revisor: auditoria (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif workspace kind:
+    tipo: cli
+    nome: seif workspace kind
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: Só lê marcadores locais (workspace.ClassifyWorkspaceKind); o teste confirma
+      que não cria o cache de atualização (cli/workspace_kind.go, workspace_kind_test.go).
+    revisor: auditoria (seif-cli 603f209)
+    data: '2026-12-04'
+  seif memory propose:
+    tipo: cli
+    nome: seif memory propose
+    efeito: write
+    aprovacao: humana
+    motivo: Cria uma proposta de memória pendente de aprovação.
+    revisor: exemplo do seed mínimo
+    data: '2026-12-05'

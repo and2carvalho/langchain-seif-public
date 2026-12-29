@@ -1,0 +1,5 @@
+sha256  674af84ab58c4f80f21b12ed9fcedebdad058056e0aac04924514b758dbe38a7  Brainstorm-v1-selado.md
+selado em 2026-12-03 (rodadas 1 a 12, 393 linhas)
+motivo: arquivo extenso e com informacoes desatualizadas; o que importa esta nos docs (decisoes 1 a 60 em docs/06)
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v1-selado.md
+sucessor: notepad/Brainstorm-v2.md (somente perguntas abertas)

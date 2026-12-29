@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/spatial-profile/common.schema.json",
+  "title": "SEIF candidate spatial profile shared definitions",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^/~\\\\][^\\\\]*$"
+    },
+    "Kind": {
+      "type": "string",
+      "enum": ["environment", "nexus", "pod", "workspace", "store", "project", "team", "agent", "routine", "skill", "tool", "flow", "cycle", "decision", "pending", "memo", "memory", "invariant", "asset", "evidence", "receipt", "trace", "process", "session"]
+    },
+    "Ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/Kind"},
+        "id": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "Classification": {
+      "type": "string",
+      "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL"]
+    },
+    "CoordinateLevel": {
+      "type": "string",
+      "enum": ["server", "environment", "nexus", "pod", "workspace", "store", "project", "team", "agent", "routine", "skill", "tool", "flow", "cycle", "decision", "pending", "memo", "memory", "invariant", "asset", "evidence", "session"]
+    },
+    "CoordinatePair": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/CoordinateLevel"}, {"$ref": "#/$defs/Id"}],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "key", "digest", "anchored"],
+      "properties": {
+        "path": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/CoordinatePair"}},
+        "key": {"type": "string", "minLength": 7, "pattern": "^seif:/[^\\s]+$"},
+        "digest": {"$ref": "#/$defs/Digest"},
+        "anchored": {"type": "boolean"}
+      }
+    },
+    "Anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "coord"],
+      "properties": {
+        "ref": {"type": "string", "pattern": "^(?:host|workspace:[^/\\\\.][^\\\\]*|lite:[^/\\\\.][^\\\\]*)$"},
+        "coord": {"$ref": "#/$defs/Coordinate"}
+      }
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {"const": "subtree"},
+        "refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/Ref"}},
+        "rule": {"const": "anchor-and-descendants"}
+      },
+      "oneOf": [
+        {"required": ["mode", "refs"], "not": {"required": ["rule"]}},
+        {"required": ["mode", "rule"], "not": {"required": ["refs"]}}
+      ]
+    },
+    "ManifestSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "pointer"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/Ref"},
+        "pointer": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.\\-/]*$", "maxLength": 256}
+      }
+    },
+    "InventoryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "kind", "declared", "observed", "running"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/Ref"},
+        "kind": {"enum": ["agent", "team", "routine", "skill", "tool"]},
+        "declared": {"type": "boolean"},
+        "version": {"$ref": "#/$defs/Digest"},
+        "digest": {"$ref": "#/$defs/Digest"},
+        "label_state": {"type": "array", "items": {"$ref": "#/$defs/LabelState"}},
+        "observed": {"type": "boolean"},
+        "running": {"enum": ["UNKNOWN", "RUNNING", "NOT_RUNNING"]}
+      }
+    },
+    "LabelState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "label", "state"],
+      "properties": {
+        "environment": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+        "label": {"const": "production"},
+        "state": {"enum": ["active", "candidate", "revoked"]}
+      }
+    },
+    "SkillItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "version", "digest", "classification", "inclusion_reason"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/Ref"},
+        "version": {"$ref": "#/$defs/Digest"},
+        "digest": {"$ref": "#/$defs/Digest"},
+        "classification": {"$ref": "#/$defs/Classification"},
+        "inclusion_reason": {"$ref": "#/$defs/SafeText"}
+      }
+    },
+    "ExcludedSkill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "version", "digest", "classification", "reason"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/Ref"},
+        "version": {"$ref": "#/$defs/Digest"},
+        "digest": {"$ref": "#/$defs/Digest"},
+        "classification": {"$ref": "#/$defs/Classification"},
+        "reason": {"const": "not_production"}
+      }
+    },
+    "Unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "code"],
+      "properties": {
+        "field": {"type": "string", "minLength": 1, "maxLength": 256},
+        "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9_.-]{1,63}$"},
+        "detail": {"type": "string", "minLength": 1, "maxLength": 400}
+      }
+    },
+    "SafeText": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "ClassifiedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "classification", "digest", "inclusion_reason"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/Ref"},
+        "classification": {"$ref": "#/$defs/Classification"},
+        "digest": {"$ref": "#/$defs/Digest"},
+        "inclusion_reason": {"$ref": "#/$defs/SafeText"}
+      }
+    },
+    "SubjectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {"enum": ["agent", "team", "workspace", "project", "session", "human"]},
+        "id": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "SessionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {"const": "session"},
+        "id": {"$ref": "#/$defs/Id"}
+      }
+    }
+  }
+}

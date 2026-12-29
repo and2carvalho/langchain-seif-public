@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/view/view-app-v1.schema.json",
+  "title": "SEIF candidate app package seif.view-app.v1",
+  "description": "Index of an importable directory: views, the source types they require by id, version and digest, the JCS digest of each file and provenance. A bundled source type is a proposal shown in the preview, never a trusted definition (R24). No credential, no absolute path, no code. Shape only: R2 (aggregate size), R23 and R24 of seif-protocol/spec/core/view-manifest.md are normative too.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "project",
+    "views",
+    "source_types"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seif.view-app.v1"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/Title"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/Description"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "common.schema.json#/$defs/ProjectRef"
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "views": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "digest"
+        ],
+        "properties": {
+          "path": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/RelFile"
+              },
+              {
+                "pattern": "\\.view\\.(json|yaml)$"
+              }
+            ]
+          },
+          "digest": {
+            "$ref": "common.schema.json#/$defs/Digest"
+          }
+        }
+      }
+    },
+    "source_types": {
+      "description": "Every source type the views use, required by id, version and digest of its definition. The player resolves a requirement only against its trusted registry. A proposal is a bundled definition shown in the preview; it is never used to resolve a panel or an operation.",
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/SourceTypeId"
+          },
+          "version": {
+            "$ref": "common.schema.json#/$defs/SemVer"
+          },
+          "digest": {
+            "description": "H(J(definition)) of the required source type.",
+            "$ref": "common.schema.json#/$defs/Digest"
+          },
+          "proposal": {
+            "description": "Path of a bundled definition with this id, version and digest. A proposal only.",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/RelFile"
+              },
+              {
+                "pattern": "\\.source-type\\.json$"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

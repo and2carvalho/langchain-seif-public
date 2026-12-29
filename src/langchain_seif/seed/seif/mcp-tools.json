@@ -1,0 +1,52 @@
+[
+  {
+    "name": "artifact_read",
+    "description": "Read a workspace .seif artifact (SEIF-ENVELOPE-v1). Returns the parsed frontmatter and JSON body.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "workspace-relative path to the .seif file"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "memory_query",
+    "description": "USE WHEN you need to RECALL a past decision, 'where did we decide X', or project history — ranked memory + knowledge hits (parity with seif memory query). Optional semantic blend via local Ollama; uses embedding cache when present.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "top": {
+          "type": "integer"
+        },
+        "semantic": {
+          "type": "boolean"
+        },
+        "no_knowledge": {
+          "type": "boolean"
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "top",
+        "semantic",
+        "no_knowledge"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  }
+]

@@ -1,0 +1,910 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/view/view-v1.schema.json",
+  "title": "SEIF candidate view manifest seif.view.v1",
+  "description": "Portable description of how a player presents data that typed sources provide. It carries no code, no address, no credential and grants no authority. Shape only: the semantic rules R1 to R20 of seif-protocol/spec/core/view-manifest.md are normative too.",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-[a-z0-9][a-z0-9-]{0,31}$": {}
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "compat",
+    "project",
+    "views",
+    "panels"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seif.view.v1"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/Title"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/Description"
+    },
+    "compat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "renderer",
+        "components"
+      ],
+      "properties": {
+        "renderer": {
+          "$ref": "common.schema.json#/$defs/SemVer"
+        },
+        "components": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/ComponentType"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/SemVer"
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "common.schema.json#/$defs/ProjectRef"
+        }
+      }
+    },
+    "release": {
+      "description": "Explicit link to a release. The view is outside the release digest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "common.schema.json#/$defs/Digest"
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "perspectives": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "views"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/Id"
+          },
+          "title": {
+            "$ref": "common.schema.json#/$defs/Label"
+          },
+          "views": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/Id"
+            }
+          }
+        }
+      }
+    },
+    "variables": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/Variable"
+      }
+    },
+    "sources": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Source"
+      }
+    },
+    "views": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/View"
+      }
+    },
+    "panels": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/Panel"
+      }
+    },
+    "interactions": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/Interaction"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/Operation"
+      }
+    },
+    "exposure": {
+      "description": "Restrictions on what the view may show. It only narrows what the player already allows (R20).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "enum": [
+            "none",
+            "summary",
+            "full"
+          ]
+        },
+        "redact": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/FieldPath"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "type": {
+          "$ref": "common.schema.json#/$defs/VariableType"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "default": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "enum"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "options"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "options"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "time-range"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "pattern": "^[1-9][0-9]{0,3}(m|h|d)$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "project"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "$ref": "common.schema.json#/$defs/ProjectRef"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Source": {
+      "description": "A typed data source. The binding is a local alias that the player resolves to an address and a credential outside the manifest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "binding"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "common.schema.json#/$defs/SourceTypeId"
+        },
+        "binding": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/ParamName"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/Scalar"
+              },
+              {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Scalar"
+                }
+              },
+              {
+                "$ref": "common.schema.json#/$defs/VarRef"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "layout"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/Description"
+        },
+        "layout": {
+          "$ref": "#/$defs/Layout"
+        }
+      }
+    },
+    "Layout": {
+      "description": "A 24-column grid, optionally split into regions and, in the main region, tabs (R6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "items"
+      ],
+      "properties": {
+        "columns": {
+          "const": 24
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "role"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "role": {
+                "enum": [
+                  "header",
+                  "main",
+                  "side",
+                  "footer"
+                ]
+              },
+              "title": {
+                "$ref": "common.schema.json#/$defs/Label"
+              }
+            }
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "title": {
+                "$ref": "common.schema.json#/$defs/Label"
+              }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 48,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "panel",
+              "col",
+              "row",
+              "width",
+              "height"
+            ],
+            "properties": {
+              "panel": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "region": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "tab": {
+                "$ref": "common.schema.json#/$defs/Id"
+              },
+              "col": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 512
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64
+              }
+            },
+            "description": "Grid cell. col and width are in columns, row and height in rows. The keys are not x and y because y is a YAML 1.1 boolean (R1)."
+          }
+        }
+      }
+    },
+    "Panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[a-z0-9][a-z0-9-]{0,31}$": {}
+      },
+      "required": [
+        "id",
+        "component",
+        "version"
+      ],
+      "dependentRequired": {
+        "source": [
+          "output"
+        ],
+        "output": [
+          "source"
+        ],
+        "transform": [
+          "source"
+        ]
+      },
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "description": {
+          "$ref": "common.schema.json#/$defs/Description"
+        },
+        "component": {
+          "$ref": "common.schema.json#/$defs/ComponentType"
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/SemVer"
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "output": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "transform": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/Transform"
+          }
+        },
+        "options": {
+          "description": "Validated by the options schema of the component in the catalog (R9).",
+          "type": "object",
+          "maxProperties": 32
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Id"
+          }
+        },
+        "fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "$ref": "common.schema.json#/$defs/Message"
+            },
+            "component": {
+              "$ref": "common.schema.json#/$defs/ComponentType"
+            }
+          }
+        }
+      }
+    },
+    "Value": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Scalar"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Scalar"
+          }
+        },
+        {
+          "$ref": "common.schema.json#/$defs/VarRef"
+        }
+      ]
+    },
+    "Transform": {
+      "description": "Closed transformation vocabulary, applied in order to the output of the source.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "field",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "filter"
+            },
+            "field": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            },
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "in",
+                "contains"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/Value"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "field"
+          ],
+          "properties": {
+            "type": {
+              "const": "sort"
+            },
+            "field": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            },
+            "order": {
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "by",
+            "aggregate"
+          ],
+          "properties": {
+            "type": {
+              "const": "group"
+            },
+            "by": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            },
+            "aggregate": {
+              "enum": [
+                "count",
+                "sum",
+                "min",
+                "max",
+                "avg",
+                "last"
+              ]
+            },
+            "field": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            }
+          },
+          "if": {
+            "properties": {
+              "aggregate": {
+                "const": "count"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "field"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fields"
+          ],
+          "properties": {
+            "type": {
+              "const": "pick"
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "common.schema.json#/$defs/FieldPath"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "count"
+          ],
+          "properties": {
+            "type": {
+              "const": "limit"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "field",
+            "unit"
+          ],
+          "properties": {
+            "type": {
+              "const": "format-unit"
+            },
+            "field": {
+              "$ref": "common.schema.json#/$defs/FieldPath"
+            },
+            "unit": {
+              "$ref": "common.schema.json#/$defs/Unit"
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          }
+        }
+      ]
+    },
+    "Interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "panel",
+        "trigger",
+        "do"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "panel": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "trigger": {
+          "$ref": "common.schema.json#/$defs/Event"
+        },
+        "do": {
+          "enum": [
+            "navigate",
+            "select",
+            "filter",
+            "inspect",
+            "invoke-operation"
+          ]
+        },
+        "view": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "target": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "variable": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "from": {
+          "$ref": "common.schema.json#/$defs/FieldPath"
+        },
+        "operation": {
+          "$ref": "common.schema.json#/$defs/Id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "navigate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "view"
+            ],
+            "properties": {
+              "target": false,
+              "variable": false,
+              "from": false,
+              "operation": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "select"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target"
+            ],
+            "properties": {
+              "view": false,
+              "variable": false,
+              "from": false,
+              "operation": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "filter"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "variable",
+              "from"
+            ],
+            "properties": {
+              "view": false,
+              "target": false,
+              "operation": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "inspect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "view": false,
+              "variable": false,
+              "from": false,
+              "operation": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "invoke-operation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "operation"
+            ],
+            "properties": {
+              "view": false,
+              "target": false,
+              "variable": false,
+              "from": false
+            }
+          }
+        }
+      ]
+    },
+    "Operation": {
+      "description": "A reference to an operation that a source declares. The manifest never grants authority: no role, credential or confirmation level is expressible here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/Id"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/Label"
+        },
+        "ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "id"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "common.schema.json#/$defs/Id"
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/OperationId"
+            }
+          }
+        }
+      }
+    }
+  }
+}

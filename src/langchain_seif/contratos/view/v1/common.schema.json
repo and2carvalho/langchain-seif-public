@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/view/common.schema.json",
+  "title": "SEIF candidate view shared definitions",
+  "description": "Definitions shared by seif.view.v1, seif.view-components.v1, seif.view-source-type.v1 and seif.view-app.v1. Every pattern is RE2-portable. The semantic rules R1 to R23 of seif-protocol/spec/core/view-manifest.md apply on top of these schemas.",
+  "$defs": {
+    "Id": {
+      "description": "Stable local identifier of a view, panel, source, operation, variable, perspective, tab, region or interaction.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+    },
+    "ExtensionKey": {
+      "description": "Key of a vendor extension. Valid only when the namespace is registered in the component catalog (R8).",
+      "type": "string",
+      "pattern": "^x-[a-z0-9][a-z0-9-]{0,31}$"
+    },
+    "ComponentType": {
+      "description": "Component type. A core type, or x-<ns>.<type> for a vendor component.",
+      "type": "string",
+      "pattern": "^(x-[a-z0-9][a-z0-9-]{0,31}\\.)?[a-z][a-z0-9-]{0,47}$"
+    },
+    "SemVer": {
+      "description": "MAJOR.MINOR.PATCH without pre-release or build metadata.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "description": "RFC 3339 timestamp in UTC with a trailing Z.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+    },
+    "Revision": {
+      "description": "A git commit (7 to 40 hex digits) or a sha256 digest.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{7,40}|sha256:[0-9a-f]{64})$"
+    },
+    "SourceTypeId": {
+      "description": "<ns>.<name>.v<n>. The major version is part of the id.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9-]{0,47}\\.v[1-9][0-9]{0,2}$"
+    },
+    "WireFormat": {
+      "description": "Name of a wire format, such as seif.graph.v1 or example.snapshot.v1.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}(\\.[a-z][a-z0-9-]{0,47}){1,3}\\.v[1-9][0-9]{0,2}$"
+    },
+    "OperationId": {
+      "description": "Identifier of an operation declared by a source type.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}(\\.[a-z][a-z0-9-]{0,31}){0,5}$"
+    },
+    "FieldPath": {
+      "description": "Dotted path into a JSON value. Not a JSON Pointer and never a file path.",
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]{0,63}(\\.[a-z0-9_]{1,64}){0,7}$"
+    },
+    "ParamName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "ProjectRef": {
+      "description": "Typed reference kind:id. project:<projectId or lcs:<projeto>>, workspace:<workspace_id> or external:<ns>/<id>.",
+      "type": "string",
+      "maxLength": 200,
+      "anyOf": [
+        {
+          "pattern": "^project:[a-z0-9][a-z0-9_-]{0,63}(:[a-z0-9][a-z0-9_-]{0,63})?$"
+        },
+        {
+          "pattern": "^workspace:[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$"
+        },
+        {
+          "pattern": "^external:[a-z0-9][a-z0-9-]{0,31}/[a-z0-9][a-z0-9_-]{0,95}$"
+        }
+      ]
+    },
+    "RelFile": {
+      "description": "Relative file path inside an app package. Lowercase segments that cannot be . or .. and no leading slash.",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63}){0,7}$"
+    },
+    "Shape": {
+      "description": "Closed set of data shapes that a source type offers and a component accepts.",
+      "enum": [
+        "record",
+        "series",
+        "table",
+        "events",
+        "graph",
+        "tree",
+        "resource",
+        "queue",
+        "evidence",
+        "operations"
+      ]
+    },
+    "Epistemic": {
+      "description": "The epistemic vocabulary of the environment graph (seif.graph.v1).",
+      "enum": [
+        "KNOWN",
+        "OBSERVED",
+        "PROVEN",
+        "DERIVED",
+        "UNKNOWN",
+        "NOT_PROVEN",
+        "UNAVAILABLE"
+      ]
+    },
+    "Effect": {
+      "description": "Effect classes of seif.inspect.v2 operations.",
+      "enum": [
+        "read",
+        "write_local",
+        "write_remote",
+        "account",
+        "unknown"
+      ]
+    },
+    "Unit": {
+      "enum": [
+        "none",
+        "count",
+        "percent",
+        "ratio",
+        "seconds",
+        "milliseconds",
+        "bytes",
+        "steps",
+        "tokens",
+        "brl",
+        "usd",
+        "points"
+      ]
+    },
+    "VariableType": {
+      "enum": [
+        "project",
+        "consumer",
+        "objective",
+        "run",
+        "time-range",
+        "enum"
+      ]
+    },
+    "Event": {
+      "description": "Events a component may emit and an interaction may use as trigger.",
+      "enum": [
+        "select",
+        "activate"
+      ]
+    },
+    "PanelState": {
+      "enum": [
+        "loading",
+        "empty",
+        "error",
+        "unknown",
+        "stale",
+        "unavailable"
+      ]
+    },
+    "Title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "Label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "Description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "Message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "Provenance": {
+      "description": "Who produced the file. Not authenticated: the profile does not assert authenticity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "producer"
+      ],
+      "properties": {
+        "producer": {
+          "$ref": "#/$defs/Id"
+        },
+        "producer_version": {
+          "$ref": "#/$defs/SemVer"
+        },
+        "source_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "ClosedObjectSchema": {
+      "description": "An embedded JSON Schema (dialect 2020-12, implied) for a closed object. It carries no $schema and no $id; references are local only (R21, R22).",
+      "type": "object",
+      "required": [
+        "type",
+        "additionalProperties"
+      ],
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "additionalProperties": {
+          "const": false
+        },
+        "$schema": false,
+        "$id": false
+      }
+    },
+    "EmbeddedSchema": {
+      "description": "An embedded JSON Schema (dialect 2020-12, implied). It carries no $schema and no $id; references are local only (R22).",
+      "type": "object",
+      "properties": {
+        "$schema": false,
+        "$id": false
+      }
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 512
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "VarRef": {
+      "description": "A value taken from a variable of the view at read time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "var"
+      ],
+      "properties": {
+        "var": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    }
+  }
+}

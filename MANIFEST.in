@@ -1,0 +1,4 @@
+# The repository test suite and release-evidence scripts are internal tooling.
+# Keep them available in a checkout, but out of the public source distribution.
+prune tests
+prune scripts

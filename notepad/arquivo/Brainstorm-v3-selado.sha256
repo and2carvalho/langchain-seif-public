@@ -1,0 +1,5 @@
+7ca22b5be8a2a11ee9b2faf7824e7f520cbe67c548bfe08ec2d352303f026e98  Brainstorm-v3-selado.md
+selado em 2026-12-05
+motivo: P1 a P7 respondidas (decisao 92 em docs/06); nada em aberto
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v3-selado.md
+sucessor: nenhum. Perguntas novas entram em docs/06 como proposta, ou num Brainstorm-v4 so quando houver o que perguntar

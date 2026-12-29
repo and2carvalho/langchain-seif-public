@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/spatial-profile/spatial-profile-v1.schema.json",
+  "title": "seif.spatial-profile.v1",
+  "description": "A read-only spatial profile with subtree scope, explicit grants, inventory and trust basis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "anchor", "scope", "grants", "inventory", "trust_basis", "unknowns"],
+  "properties": {
+    "schema": {"const": "seif.spatial-profile.v1"},
+    "anchor": {"$ref": "common.schema.json#/$defs/Anchor"},
+    "scope": {"$ref": "common.schema.json#/$defs/Scope"},
+    "grants": {"type": "array", "items": {"$ref": "#/$defs/Grant"}},
+    "inventory": {"$ref": "#/$defs/Inventory"},
+    "trust_basis": {"$ref": "#/$defs/TrustBasis"},
+    "unknowns": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/Unknown"}}
+  },
+  "$defs": {
+    "Grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["granted_by", "subject", "scope", "classification_ceiling", "source"],
+      "properties": {
+        "granted_by": {"$ref": "common.schema.json#/$defs/Ref"},
+        "subject": {"$ref": "common.schema.json#/$defs/Ref"},
+        "scope": {"$ref": "common.schema.json#/$defs/Scope"},
+        "classification_ceiling": {"$ref": "common.schema.json#/$defs/Classification"},
+        "source": {"$ref": "common.schema.json#/$defs/ManifestSource"}
+      }
+    },
+    "Inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agents", "teams", "routines", "skills", "tools"],
+      "properties": {
+        "agents": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/InventoryItem"}},
+        "teams": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/InventoryItem"}},
+        "routines": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/InventoryItem"}},
+        "skills": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/InventoryItem"}},
+        "tools": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/InventoryItem"}}
+      }
+    },
+    "TrustBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "residual_risk"],
+      "properties": {
+        "kind": {"enum": ["os-user-access", "workspace-store", "lite-declaration"]},
+        "residual_risk": {"$ref": "common.schema.json#/$defs/SafeText"}
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "NOS": [
+    {
+      "id": "artifact_read",
+      "label": "artifact_read",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Leitura de envelope .seif: frontmatter + body.",
+      "flags": "seif artifact read",
+      "sub": [],
+      "parent": "cat:mcp:exemplo",
+      "categoria": "cat:mcp:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    },
+    {
+      "id": "memory_query",
+      "label": "memory_query",
+      "nivel": 4,
+      "tipo": "tool",
+      "desc": "Ranked hits + Ollama semantic blend.",
+      "flags": "seif memory query",
+      "sub": [],
+      "parent": "cat:mcp:exemplo",
+      "categoria": "cat:mcp:exemplo",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "mcp"
+    }
+  ],
+  "ARISTAS": []
+}

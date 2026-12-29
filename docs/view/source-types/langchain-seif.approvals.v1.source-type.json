@@ -1,0 +1,135 @@
+{
+  "schema": "seif.view-source-type.v1",
+  "id": "langchain-seif.approvals.v1",
+  "version": "1.1.0",
+  "title": "Aprovações de escrita de um projeto langchain-seif",
+  "description": "Fila de aprovações humanas de escritas pendentes. A leitura vale para consumidor, observador e aprovador. Decidir é do aprovador.",
+  "producer": {
+    "name": "langchain-seif",
+    "adapter": "http-json"
+  },
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "chat_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "estado": {
+        "type": "string",
+        "maxLength": 32
+      }
+    }
+  },
+  "response": {
+    "format": "langchain-seif.approvals.v1",
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "chat_id": {
+            "type": "integer"
+          },
+          "thread_id": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "payload_digest": {
+            "type": "string"
+          },
+          "truncado": {
+            "type": "boolean"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "criada_em": {
+            "type": "string"
+          },
+          "expira_em": {
+            "type": "string"
+          },
+          "decidida_em": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aprovador_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consumida_em": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tool",
+          "estado"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "queue": {
+      "shape": "queue",
+      "title": "Fila de aprovações",
+      "fields": {
+        "id": "id",
+        "label": "tool",
+        "status": "estado",
+        "time": "criada_em"
+      },
+      "epistemic": {
+        "default": "OBSERVED"
+      }
+    }
+  },
+  "freshness": {
+    "observed_at": {
+      "from": "resolver"
+    },
+    "max_age_seconds": 60
+  },
+  "operations": [
+    {
+      "id": "aprovacao.listar",
+      "label": "Aprovacao listar",
+      "effect": "read"
+    },
+    {
+      "id": "aprovacao.ler",
+      "label": "Aprovacao ler",
+      "effect": "read"
+    },
+    {
+      "id": "aprovacao.decidir",
+      "label": "Aprovacao decidir",
+      "effect": "write_local",
+      "description": "Decide uma escrita pendente (effect approve no descritor)",
+      "gate": "approver"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "versao_formato": 1,
+  "digest": "sha256:c87a7c558fea411be3011f492b8fef1a238a51f2799003b196dcc5269596c094",
+  "projeto": "exemplo",
+  "equipe": "atendimento",
+  "fontes": [],
+  "toolkits": [],
+  "policy_digest": "sha256:96b21589c29ff4c25cc595609cdd7a3dd7482397ffe5e4fc56e9655e84306810",
+  "adaptadores": {
+    "contexto": "pasta",
+    "auditoria": "arquivo",
+    "transporte": "memoria",
+    "skills": "pasta"
+  },
+  "observabilidade": {
+    "provedor": "nenhum",
+    "projeto": null,
+    "chaves_env": [],
+    "registrar_conteudo": false
+  },
+  "ambientes": [],
+  "tools": [
+    {
+      "nome": "consultar_pedido",
+      "max_chamadas": 3,
+      "timeout_ms": 5000,
+      "aprovacao": "nenhuma"
+    },
+    {
+      "nome": "registrar_nota",
+      "max_chamadas": 1,
+      "timeout_ms": 5000,
+      "aprovacao": "humana"
+    },
+    {
+      "nome": "saude",
+      "max_chamadas": 3,
+      "timeout_ms": 5000,
+      "aprovacao": "nenhuma"
+    }
+  ],
+  "skills": [
+    {
+      "id": "ancoragem-do-workspace",
+      "pin": {
+        "tipo": "sha256",
+        "valor": "sha256:18f926537bf737e5b5348eec3d5760a430cfa0575e9b77684cc42c91544ec4c1"
+      },
+      "fonte": "pasta",
+      "selecao": {
+        "modo": "fixo",
+        "versao": null,
+        "sha256": "sha256:18f926537bf737e5b5348eec3d5760a430cfa0575e9b77684cc42c91544ec4c1",
+        "rotulo": null
+      }
+    }
+  ],
+  "grafos": [
+    {
+      "id": "tipos",
+      "pin": {
+        "tipo": "sha256",
+        "valor": "sha256:04e8e0c5866ab4482a922f787248e52e5bbff67f0c98a945f306697f42ef3871"
+      }
+    }
+  ],
+  "fluxos": [
+    {
+      "id": "verificar",
+      "pin": {
+        "tipo": "sha256",
+        "valor": "sha256:109296d0ea2fb05b26054dc86f27f193771ca538975d43c630f7afc7c0a033b9"
+      }
+    }
+  ],
+  "artefatos": [
+    {
+      "caminho": "context/_comum/glossario.md",
+      "sha256": "sha256:03e55997110e525c3dcb466677d0b88e1f035a549b43cc1cd4de35c4ad98bd9f",
+      "tamanho": 34
+    },
+    {
+      "caminho": "context/atendimento/responder/politica.md",
+      "sha256": "sha256:8e5694742e8f4ad9a704482a72196ae42ad9cee32352ebebfc8a79063e129ab8",
+      "tamanho": 53
+    },
+    {
+      "caminho": "equipe.json",
+      "sha256": "sha256:8b7dd8f0705629164bfc621a39e10886296986cf00327f42a16eafb211b65dba",
+      "tamanho": 2564
+    },
+    {
+      "caminho": "fluxos/verificar.yaml",
+      "sha256": "sha256:6e9433ebf04619ad5a3d11166644ca539c839a94da376df1d1ce72e6328c2c43",
+      "tamanho": 84
+    },
+    {
+      "caminho": "grafos/tipos.yaml",
+      "sha256": "sha256:0adda395b979b56ac9ae28d4a7e6cb28345b59e97a4e4850086aba3e3f5af98b",
+      "tamanho": 375
+    },
+    {
+      "caminho": "skills/ancoragem-do-workspace/SKILL.md",
+      "sha256": "sha256:9da566503c4da2735dae7570b13d3694fba5a8ea07c6b825851fb7a9ba3dd238",
+      "tamanho": 705
+    }
+  ],
+  "runtime": {
+    "langchain_seif": "0.1.0",
+    "langchain": "1.5.2",
+    "langgraph": "1.2.25",
+    "seif": "não detectado",
+    "seif_cli": "desconhecido",
+    "seif_engine": "desconhecido"
+  },
+  "extensoes": {
+    "release": {
+      "x-exemplo": {
+        "rotulo": "referencia",
+        "peso": 2
+      }
+    },
+    "tool": {
+      "registrar_nota": {
+        "x-exemplo": {
+          "rotulo": "escrita"
+        }
+      }
+    },
+    "consumer": {},
+    "equipe": {}
+  }
+}

@@ -1,0 +1,128 @@
+# Classificação dos arquivos para a publicação do framework (S13a, decisão 95).
+# Vai para o repositório langchain-seif-docs (privado) na S13b; a S13c usa a lista
+# `interno` no `git filter-repo --invert-paths` do repositório público.
+#
+# destino: publico  -> fica no repositório público (langchain-seif)
+#          interno  -> vai para langchain-seif-docs (privado) e sai do histórico público
+#          misto    -> interno; a parte pública foi reescrita no arquivo indicado em `publico_em`
+#          remover  -> não vai a lugar nenhum
+versao: 1
+gerado_em: '2026-12-05'
+regras:
+  publico:
+    - src/**
+    - tests/**
+    - scripts/**
+    - static/.gitkeep
+    - README.md
+    - SECURITY.md
+    - CONTRIBUTING.md
+    - LICENSE
+    - pyproject.toml
+    - uv.lock
+    - .env.exemple
+    - .gitignore
+    - docs/publico/**
+    - docs/openapi.json
+    - docs/ReleaseManifest.schema.json
+    - docs/ProjectDescriptor.v2.schema.json
+    - docs/ProjectGraph.v2.schema.json
+    - docs/Execucao.v1.schema.json
+    - docs/relatorio-paridade.md
+  interno:
+    - docs/01-modelo-de-dados.md
+    - docs/02-diagrama.md
+    - docs/03-integracao-seif-ctx.md
+    - docs/04-capacidades-preflight-e-room.md
+    - docs/05-sprints.md
+    - docs/06-handoff-avaliacao.md
+    - docs/07-fontes-entrega-e-generalidade.md
+    - docs/08-toolkits-fontes-e-composicao.md
+    - docs/11-renomeacao-e-repositorio.md
+    - docs/13-grafo-de-evidencia.md
+    - docs/README.md
+    - docs/publicacao.yaml
+    - docs/seed-seif/**            # seed real do seif-cli (auditado; o seif-cli não é público)
+    - docs/seed-seif-testes/**     # auditoria do seed real
+    - docs/seed-seif-ferramentas/**
+    - notepad/**
+    - ROADMAP.md
+    - RELATORIO_SEIF_CLI_FUNCIONALIDADES.md
+    - seif-cli-grafo.html
+  misto:
+    - caminho: docs/09-adaptadores-de-integracao.md
+      publico_em: docs/publico/adaptadores-e-integracao.md
+    - caminho: docs/10-contrato-de-exportacao.md
+      publico_em: docs/publico/contrato-do-release.md
+    - caminho: docs/12-fluxo-de-papel-e-skills.md
+      publico_em: docs/publico/papeis-fluxos-e-skills.md
+    - caminho: docs/14-adaptador-seif-files.md
+      publico_em: docs/publico/adaptador-seif-files.md
+  remover:
+    - .DS_Store                    # rastreado por engano; entra no .gitignore
+# Histórico (S13c). O filtro trabalha nos commits antigos, não só na árvore atual.
+historico:
+  # git filter-repo --invert-paths --paths-from-file <estas linhas>
+  invert_paths:
+    - docs/01-modelo-de-dados.md
+    - docs/02-diagrama.md
+    - docs/03-integracao-seif-ctx.md
+    - docs/04-capacidades-preflight-e-room.md
+    - docs/05-sprints.md
+    - docs/06-handoff-avaliacao.md
+    - docs/07-fontes-entrega-e-generalidade.md
+    - docs/08-toolkits-fontes-e-composicao.md
+    - docs/09-adaptadores-de-integracao.md
+    - docs/10-contrato-de-exportacao.md
+    - docs/11-renomeacao-e-repositorio.md
+    - docs/12-fluxo-de-papel-e-skills.md
+    - docs/13-grafo-de-evidencia.md
+    - docs/14-adaptador-seif-files.md
+    - docs/README.md
+    - docs/publicacao.yaml
+    - docs/seed-seif/
+    - docs/seed-seif-testes/
+    - docs/seed-seif-ferramentas/
+    - notepad/
+    - ROADMAP.md
+    - RELATORIO_SEIF_CLI_FUNCIONALIDADES.md
+    - seif-cli-grafo.html
+    - .DS_Store
+    - seed/                        # seed real na raiz (primeiras versões)
+    - fontes/seif/                 # seed real como fonte do projeto do framework
+    - oracle_course/               # pacote com o nome antigo (nome sensível no caminho)
+  # O seed mínimo mora no mesmo caminho em que o real viveu: não dá para filtrar por pasta.
+  # Remova os blobs antigos pelo id e mantenha só os do seed mínimo atual:
+  #   git rev-list --objects --all -- src/langchain_seif/seed/seif \
+  #     | awk 'NF==2 {print $1}' | sort -u > blobs-antigos.txt
+  #   git ls-tree -r HEAD src/langchain_seif/seed/seif | awk '{print $3}' | sort -u > blobs-atuais.txt
+  #   comm -23 blobs-antigos.txt blobs-atuais.txt > remover.txt
+  #   git filter-repo --strip-blobs-with-ids remover.txt
+  strip_blobs_de:
+    - src/langchain_seif/seed/seif/
+  # Revisar (não filtrar sem olhar): conteúdo genérico, mas nasceu junto com o seed real.
+  revisar:
+    - src/langchain_seif/seed/grafos/
+    - app/                         # pacote antigo; pode citar nomes e o seed
+    - langchain_seif/              # pacote antigo fora de src/
+    - examples/
+    - pyproject.toml               # teve o extra seif-protocolo (git privado) entre a S6e e a S13a
+    - uv.lock                      # idem
+  # git filter-repo --replace-text <arquivo> com estas linhas (formato literal==>substituto).
+  replace_text:
+    - "oracle-course==>projeto-exemplo"
+    - "oracle_course==>projeto_exemplo"
+    - "Oracle Course==>projeto de exemplo"
+    - "langchain-seif-nexus==>workspace"
+    - "langchain-seif-docs==>docs-internas"
+    - "langchain-seif-dev==>registro-interno"
+    - "hability-bag-context-seif==>corpus-local"
+    - "seif-context-workstation==>workstation"
+    - "seif-context-cloud==>corpus-local"
+    - "CARIMBO_AGENT_TOKEN==>EXEMPLO_AGENT_TOKEN"
+    - "carimbo==>exemplo"
+    - "regex:/Users/[A-Za-z0-9._-]+/==>/caminho/"
+notas:
+  - "Nomes sensíveis: conferidos por hash em tests/fixtures/nomes-sensiveis.sha256 (com e sem hífen); a lista em claro fica só aqui: oracle-course, hability, diva, midnight, cnh, carimbo, legal-llm-training, legal-training-lab, langchain-seif-nexus, langchain-seif-docs, langchain-seif-dev, seif-context-workstation, seif-context-cloud, plain-b."
+  - "A varredura da S13c precisa cobrir o histórico reescrito (todos os blobs), não só a árvore final; use a mesma normalização do teste (tokens alfanuméricos, n-gramas com e sem hífen)."
+  - "Antes de qualquer uv build, apague build/ e dist/: o setuptools reaproveita build/lib e já levou para um wheel o catálogo real antigo (catalogo-html.json, efeitos_cli.yaml)."

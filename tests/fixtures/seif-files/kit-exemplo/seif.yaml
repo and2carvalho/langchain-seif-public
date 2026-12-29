@@ -1,0 +1,17 @@
+format: seif.files.v1
+projectId: cp-exemplo-sintetico
+name: Kit sintético de exemplo
+description: Fixture de conformidade do adaptador seif-files (conteúdo inventado).
+buildName: kit-exemplo
+defaultEnvironment: development
+environments:
+  - {id: development, name: Desenvolvimento, traceRetention: content, maxTraces: 100}
+language: pt-BR
+agents:
+  - agents/guia/AGENT.md
+sources:
+  - {id: docs, name: Documentação, type: folder, path: docs, include: ["**/*.md"], exclude: [README.md]}
+federation:
+  origin: github:exemplo/kit-exemplo
+world:
+  preset: default

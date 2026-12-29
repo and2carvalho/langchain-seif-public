@@ -1,0 +1,7 @@
+# Seed mínimo (formato e exemplo). O catálogo completo do binário instalado é gerado
+# por `langchain-seif seed gerar` na pasta do projeto.
+SUPERGRUPOS: [{"id": "super:cli", "label": "CLI", "desc": "Comandos do binário `seif` (exemplo mínimo)", "nivel": 1, "cor": "#3b82f6", "tipo": "super"}, {"id": "super:mcp", "label": "MCP", "desc": "Tools dos servidores MCP do `seif` (exemplo mínimo)", "nivel": 1, "cor": "#6366f1", "tipo": "super"}]
+CATEGORIAS: [{"id": "cat:cli:exemplo", "label": "Exemplo: comandos CLI", "super": "cli", "nivel": 2, "cor": "#9fd6ff", "tipo": "categoria"}, {"id": "cat:mcp:exemplo", "label": "Exemplo: tools MCP", "super": "mcp", "nivel": 2, "cor": "#34d399", "tipo": "categoria"}]
+SUBGRUPOS: []
+extraido_em: "2026-12-05T00:00:00Z"
+fonte: "exemplo mínimo; o catálogo completo é gerado por `langchain-seif seed gerar`"

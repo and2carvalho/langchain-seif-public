@@ -1,0 +1,41 @@
+# Contrato do protocolo SEIF (S6e). Gerado por `langchain-seif protocolo sincronizar`;
+# arquivo do operador. Só liga metadado e comportamento opcional.
+versao: 1
+fonte:
+  repositorio: seif-protocol-contract
+  commit: 57d27e8
+  manifesto: corpus/protocol-conformance-manifest-v0.1.json
+  manifesto_sha256: sha256:ef4329380a53da2155f3cd676938b92d5b4e1a8a54d8f82cacf2ee480a7e8504
+  manifesto_versao: v0.1
+  vetores_de_ativo: corpus/055-asset-version-identity.json
+  vetores_de_ativo_sha256: sha256:7db4dc1a8bbadc9b53a04b370a816e42afac954649e5668e413f829826ec8de2
+superficies:
+- protocolo: SEIF-DELIVERY-RECEIPT-v1
+  estado: candidata
+  comportamentos:
+  - recibo-entrega
+- protocolo: SEIF-ENVELOPE-v1.1
+  estado: estavel
+  comportamentos: []
+- protocolo: SEIF-EVIDENCE-v1
+  estado: estavel
+  comportamentos: []
+- protocolo: SEIF-PENDING-v1
+  estado: candidata
+  comportamentos: []
+- protocolo: SEIF-PROMPT-v1
+  estado: candidata
+  perfil: langfuse-prompt/1
+  comportamentos: []
+- protocolo: SEIF-PROMPT-v1
+  estado: candidata
+  perfil: langsmith-hub-prompt/1
+  comportamentos: []
+- protocolo: SEIF-SKILL-v1
+  estado: candidata
+  perfil: agent-skills-dir/1
+  comportamentos:
+  - x-seif-digest
+- protocolo: observation-evidence/v1
+  estado: estavel
+  comportamentos: []

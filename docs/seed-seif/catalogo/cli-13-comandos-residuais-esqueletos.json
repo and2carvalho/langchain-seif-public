@@ -1,0 +1,22 @@
+{
+  "NOS": [
+    {
+      "id": "seif stamp",
+      "label": "seif stamp",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Deferido (Phase B): não faz nada útil, sai com erro.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:13",
+      "categoria": "cat:cli:13",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": true,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": []
+}

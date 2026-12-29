@@ -1,0 +1,119 @@
+{
+  "schema": "c20.gitleaks-triage.v1",
+  "findings": [
+    {
+      "fingerprint": "tests/test_asset_resolution_contract.py:generic-api-key:347",
+      "path": "tests/test_asset_resolution_contract.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic test identifiers confirmed by singularity in c20 REQ-19"
+    },
+    {
+      "fingerprint": "tests/test_asset_resolution_contract.py:generic-api-key:399",
+      "path": "tests/test_asset_resolution_contract.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic test identifiers confirmed by singularity in c20 REQ-19"
+    },
+    {
+      "fingerprint": "tests/test_s7a.py:generic-api-key:271",
+      "path": "tests/test_s7a.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s6b1.py:generic-api-key:162",
+      "path": "tests/test_s6b1.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s8b.py:generic-api-key:58",
+      "path": "tests/test_s8b.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s6a.py:generic-api-key:95",
+      "path": "tests/test_s6a.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s6a.py:generic-api-key:97",
+      "path": "tests/test_s6a.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_seif_editor_agents.py:generic-api-key:392",
+      "path": "tests/test_seif_editor_agents.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s6b_seif_ctx.py:generic-api-key:323",
+      "path": "tests/test_s6b_seif_ctx.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s6b_seif_ctx.py:generic-api-key:324",
+      "path": "tests/test_s6b_seif_ctx.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s9a.py:generic-api-key:171",
+      "path": "tests/test_s9a.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_seif_context_delivery.py:generic-api-key:46",
+      "path": "tests/test_seif_context_delivery.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:122",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:386",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:520",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:683",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:857",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s20.py:generic-api-key:908",
+      "path": "tests/test_s20.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    },
+    {
+      "fingerprint": "tests/test_s21.py:generic-api-key:775",
+      "path": "tests/test_s21.py",
+      "rule": "generic-api-key",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    }
+  ]
+}

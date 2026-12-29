@@ -1,0 +1,761 @@
+versao: 1
+padroes:
+  mcp:
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Efeito de leitura presumido pelo padrão MCP legado.
+    revisor: legado
+    data: null
+  cli:
+    efeito: write
+    aprovacao: humana
+    motivo: Efeito de escrita presumido até classificação explícita.
+    revisor: legado
+    data: null
+classificacoes:
+  artifact_read:
+    tipo: mcp
+    nome: artifact_read
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  artifact_validate:
+    tipo: mcp
+    nome: artifact_validate
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  authority_control_abandon:
+    tipo: mcp
+    nome: authority_control_abandon
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  authority_control_admit:
+    tipo: mcp
+    nome: authority_control_admit
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  authority_control_bind:
+    tipo: mcp
+    nome: authority_control_bind
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  authority_control_discovery:
+    tipo: mcp
+    nome: authority_control_discovery
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  authority_control_grant:
+    tipo: mcp
+    nome: authority_control_grant
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  authority_control_observe:
+    tipo: mcp
+    nome: authority_control_observe
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/authority/resource/claims), sem escrita local.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  authority_control_revoke:
+    tipo: mcp
+    nome: authority_control_revoke
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  classification_check:
+    tipo: mcp
+    nome: classification_check
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  configuration_topology:
+    tipo: mcp
+    nome: configuration_topology
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_expand:
+    tipo: mcp
+    nome: context_expand
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: expandContextSession grava o ledger da sessão (state.save) no
+      cache do usuário a cada chamada, inclusive recusas (cli/ctx_store_session.go:498-560).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_project:
+    tipo: mcp
+    nome: context_project
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_query:
+    tipo: mcp
+    nome: context_query
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_retrieve:
+    tipo: mcp
+    nome: context_retrieve
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Reinforce:true (mcp/server.go:1305): mapper.ReinforceRelevance
+      grava mapper.json via WriteAtomic (mapper.go:312-350); sem refs_only também
+      faz POST /v1/retrieve-chunks ao engine.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_select:
+    tipo: mcp
+    nome: context_select
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Com ''session'', cria e grava o ledger da sessão no cache do
+      usuário (cli/ctx_store_session.go:240-285); sem ''session'' só lê.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  execution_trace:
+    tipo: mcp
+    nome: execution_trace
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  expand_source:
+    tipo: mcp
+    nome: expand_source
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  get_hygiene_status:
+    tipo: mcp
+    nome: get_hygiene_status
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/workspaces/{id}/summary).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  get_members_status:
+    tipo: mcp
+    nome: get_members_status
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/workspaces/{id}/summary).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  get_pod:
+    tipo: mcp
+    nome: get_pod
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/pods/{id}).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  get_workspace_summary:
+    tipo: mcp
+    nome: get_workspace_summary
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/workspaces/{id}/summary).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  governed_runtime_execution:
+    tipo: mcp
+    nome: governed_runtime_execution
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  how:
+    tipo: mcp
+    nome: how
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Lê o catálogo embutido; pode consultar Ollama e Qdrant local só para leitura.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  list_pods:
+    tipo: mcp
+    nome: list_pods
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GET ao engine (/v1/pods).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  log_append:
+    tipo: mcp
+    nome: log_append
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  log_get:
+    tipo: mcp
+    nome: log_get
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só GETs ao log de transparência e verificação local.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  memory_query:
+    tipo: mcp
+    nome: memory_query
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: recall.Query com Reinforce:true; memory.ReinforceHits regrava
+      relevance nos arquivos de memória sob lock (memory/reinforce.go:24-50) e mapper.json
+      (mapper.go:338-346).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  memory_surface:
+    tipo: mcp
+    nome: memory_surface
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  node_perspective:
+    tipo: mcp
+    nome: node_perspective
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  ollama_chat:
+    tipo: mcp
+    nome: ollama_chat
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Inferência sem estado no Ollama local (POST /api/chat); não grava arquivos.
+      A saída é do modelo: dado não confiável.'
+    revisor: revisão S8d (decisão 85)
+    data: '2026-12-03'
+    saida_nao_confiavel: true
+  open_perspective:
+    tipo: mcp
+    nome: open_perspective
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Pode fazer GET ao engine para autorizar a leitura; sem escrita.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  product_motor:
+    tipo: mcp
+    nome: product_motor
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  product_operation:
+    tipo: mcp
+    nome: product_operation
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  provenance_sign:
+    tipo: mcp
+    nome: provenance_sign
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  provenance_verify:
+    tipo: mcp
+    nome: provenance_verify
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  relay_assignments:
+    tipo: mcp
+    nome: relay_assignments
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só cria (idempotente) as pastas do relay; a listagem não grava.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  relay_cancel:
+    tipo: mcp
+    nome: relay_cancel
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_claim:
+    tipo: mcp
+    nome: relay_claim
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_close:
+    tipo: mcp
+    nome: relay_close
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_inbox_mine:
+    tipo: mcp
+    nome: relay_inbox_mine
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Só cria (idempotente) as pastas do relay; não marca como lida.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  relay_inbox_send:
+    tipo: mcp
+    nome: relay_inbox_send
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_next:
+    tipo: mcp
+    nome: relay_next
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_notify:
+    tipo: mcp
+    nome: relay_notify
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  relay_peers:
+    tipo: mcp
+    nome: relay_peers
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: ListLivePeers chama wslease.ListAll com pruneDead=true e remove
+      arquivos de lease vencidos (wslease/wslease.go:227-275).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  relay_poll:
+    tipo: mcp
+    nome: relay_poll
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Com executor_id, HeartbeatWatchedActives regrava HANDOFF.md
+      (relay/heartbeat.go:60-125) e renova o TTL de claims.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  relay_release:
+    tipo: mcp
+    nome: relay_release
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  runtime_identity:
+    tipo: mcp
+    nome: runtime_identity
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  runtime_observation:
+    tipo: mcp
+    nome: runtime_observation
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  runtime_proposal:
+    tipo: mcp
+    nome: runtime_proposal
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif_invoke:
+    tipo: mcp
+    nome: seif_invoke
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  session_orient:
+    tipo: mcp
+    nome: session_orient
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: checkoutlease.AcquireOrRenew grava ou remove o lease de checkout
+      sob flock e pode acrescentar a lease-overrides.jsonl (checkoutlease/lease.go:109-150).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  submit_local_snapshot:
+    tipo: mcp
+    nome: submit_local_snapshot
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  sync:
+    tipo: mcp
+    nome: sync
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  watermark_embed:
+    tipo: mcp
+    nome: watermark_embed
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  watermark_extract:
+    tipo: mcp
+    nome: watermark_extract
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: POST /v1/watermark/envelope ao engine cria um envelope assinado
+      (engine/watermark.go:69-75).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_compass:
+    tipo: mcp
+    nome: context_compass
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Lê o projeto; com search.semantic na configuração do workspace grava um
+      cache de embeddings derivado e consulta o endpoint de embeddings.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_resolve:
+    tipo: mcp
+    nome: context_resolve
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Lê o projeto; fontes http/mcp declaradas no projeto podem gerar leituras
+      de rede.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_find:
+    tipo: mcp
+    nome: context_find
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_test:
+    tipo: mcp
+    nome: context_test
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Roda os testes de contexto sem gravar; fontes http/mcp podem gerar leituras
+      de rede.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_doctor:
+    tipo: mcp
+    nome: context_doctor
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_learn:
+    tipo: mcp
+    nome: context_learn
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Com write:true cria tests/learned/*.ctx.md (seif-engine.mjs:63489-63508);
+      o schema MCP expõe ''write'' ao chamador.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_why:
+    tipo: mcp
+    nome: context_why
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  context_report_gap:
+    tipo: mcp
+    nome: context_report_gap
+    efeito: write
+    aprovacao: humana
+    motivo: Classificação importada da lista write do manifesto legado.
+    revisor: legado
+    data: null
+  seif doctor:
+    tipo: cli
+    nome: seif doctor
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Diagnóstico em modo dry-run (cycle.GC sem Apply); só executa sondas --version.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif status:
+    tipo: cli
+    nome: seif status
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Leitura local (internal/status sem escrita).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif report:
+    tipo: cli
+    nome: seif report
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Leitura local; com workspace e token consulta a cota no engine.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif recap:
+    tipo: cli
+    nome: seif recap
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif how:
+    tipo: cli
+    nome: seif how
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Ranqueia o catálogo; consulta Ollama/Qdrant só para leitura (sem --index).
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif orient:
+    tipo: cli
+    nome: seif orient
+    efeito: read
+    aprovacao: nenhuma
+    motivo: Lê o contexto, o socket do daemon e o git; com pod declarado, GET ao engine.
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif artifact read:
+    tipo: cli
+    nome: seif artifact read
+    efeito: read
+    aprovacao: nenhuma
+    motivo: 'Leitura confirmada no código: sem gravação de arquivo, journal, memória
+      nem rede de escrita.'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif memory query:
+    tipo: cli
+    nome: seif memory query
+    efeito: write
+    aprovacao: humana
+    motivo: 'Escreve: Reinforce:true (cli/memory_query.go:62); memory.ReinforceHits
+      regrava relevance sob lock de escrita (memory/reinforce.go:24-60).'
+    revisor: auditoria S8a.1 (seif-cli 6a7d304)
+    data: '2026-12-03'
+  seif workspace kind:
+    tipo: cli
+    nome: seif workspace kind
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Só lê marcadores locais (workspace.ClassifyWorkspaceKind); o teste confirma que não cria o cache de atualização (cli/workspace_kind.go, workspace_kind_test.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif gate check:
+    tipo: cli
+    nome: seif gate check
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Escaneia o comando ou o JSON da entrada e devolve a decisão (saída 0 ou 2); runGateCheck não grava arquivo, journal nem rede (cli/gate.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif artifact export <item>@<digest>:
+    tipo: cli
+    nome: seif artifact export <item>@<digest>
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Grava a versão restaurada no destino --to (staging e rename), a partir de .seif/assets/ (cli/artifact_export.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif gov absorb <source>:
+    tipo: cli
+    nome: seif gov absorb <source>
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Guarda blobs, manifesto e captura em .seif/assets/ e acrescenta a emenda imported no envelope do item (cli/gov_absorb.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif gov links infer:
+    tipo: cli
+    nome: seif gov links infer
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Dry-run por padrão, mas --apply carimba cycle_id nas sessões do .seif/; a tool repassa flags, então vale o maior efeito (cli/gov_links.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif gov orchestration init:
+    tipo: cli
+    nome: seif gov orchestration init
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Cria .seif/orchestration.json quando ausente (cli/gov_orchestration.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif node init:
+    tipo: cli
+    nome: seif node init
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Cria a identidade do Node no host (camada do host, fora do workspace) (cli/node.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif render pointers:
+    tipo: cli
+    nome: seif render pointers
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Renderiza pointers/*.tmpl e grava os arquivos de ponteiro na raiz do guarda-chuva (cli/render.go).'
+    revisor: auditoria S6d (seif-cli 603f209)
+    data: '2026-12-04'
+  seif compose plan:
+    tipo: cli
+    nome: seif compose plan
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Só normaliza o context-compose.yaml e compara com a projeção de leitura; nunca concede, materializa nem aplica (cli/compose_plan.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'
+  seif compose validate:
+    tipo: cli
+    nome: seif compose validate
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Carrega e valida o seif-compose.json e imprime erros e avisos; não grava (runComposeValidate em cli/compose.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'
+  seif context query:
+    tipo: cli
+    nome: seif context query
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Pré-filtro léxico offline: devolve referências de chunk sem bytes; o reforço de relevância fica só no retrieve (cli/context.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'
+  seif context retrieve:
+    tipo: cli
+    nome: seif context retrieve
+    efeito: write
+    aprovacao: humana
+    classe: escrita-local
+    motivo: 'Reforça os artefatos que encontrou (Reinforce: true) e chama o engine (POST /v1/retrieve-chunks) com token (cli/context_retrieve.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'
+  seif context project:
+    tipo: cli
+    nome: seif context project
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Resolve o contexto local (workspace.seif.json, seif-compose.json); com token, consulta a composição no engine; não grava (cli/context_project.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'
+  seif workspace member list:
+    tipo: cli
+    nome: seif workspace member list
+    efeito: read
+    aprovacao: nenhuma
+    classe: leitura
+    motivo: 'Lê o manifesto do contêiner e lista os membros; não grava (runWorkspaceMemberList em cli/workspace_member.go).'
+    revisor: auditoria S6d.1 (seif-cli b19f63f)
+    auditado_em_commit: b19f63f
+    data: '2026-12-05'

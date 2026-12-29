@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:langchain-seif:schema:project-descriptor.v2",
+  "title": "langchain-seif.project-descriptor.v2",
+  "description": "Descritor neutro do projeto (`projeto descrever`, GET /api/projeto/descritor). Ids lcs:, unknowns com código e operations[] declaradas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "projeto",
+    "tipo",
+    "membros",
+    "destinos",
+    "equipes",
+    "aceites",
+    "tools",
+    "releases",
+    "pendente",
+    "unknowns",
+    "operations"
+  ],
+  "properties": {
+    "formato": {
+      "const": "langchain-seif.project-descriptor.v2"
+    },
+    "projeto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ref",
+        "nome",
+        "formato_versao",
+        "seif_habilitado"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "ref": {
+          "description": "Referência tipada do projeto, `project:lcs:<nome>` (nome em minúsculas, só `[a-z0-9_-]`, até 64). É o `project.ref` que `PUT /api/projeto/views/{id}` exige nas views.",
+          "type": "string",
+          "pattern": "^project:lcs:[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "nome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formato_versao": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seif_habilitado": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tipo": {
+      "enum": [
+        "unitario",
+        "composto"
+      ]
+    },
+    "membros": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "caminho",
+          "digest_esperado",
+          "papel"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "caminho": {
+            "type": "string"
+          },
+          "digest_esperado": {
+            "$ref": "#/$defs/digest"
+          },
+          "papel": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "destinos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tipo",
+          "modo",
+          "consumers"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "modo": {
+            "enum": [
+              "hospedado",
+              "ponte",
+              "incorporado"
+            ]
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "equipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "db_id",
+          "nome",
+          "consumers"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "db_id": {
+            "type": "integer",
+            "description": "Informativo: muda quando o banco é recriado; o id lcs: não."
+          },
+          "nome": {
+            "type": "string"
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "db_id",
+                "agente",
+                "consumer_id",
+                "objetivos"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "db_id": {
+                  "type": "integer"
+                },
+                "agente": {
+                  "type": "string"
+                },
+                "consumer_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "objetivos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "db_id",
+                      "nome"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "db_id": {
+                        "type": "integer"
+                      },
+                      "nome": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "preflight": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "agentes"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "READY",
+                  "READY_WITH_UNKNOWNS",
+                  "BLOCKED"
+                ]
+              },
+              "agentes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "agente",
+                    "status"
+                  ],
+                  "properties": {
+                    "agente": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "READY",
+                        "READY_WITH_UNKNOWNS",
+                        "BLOCKED"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "aceites": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pendentes"
+      ],
+      "properties": {
+        "pendentes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "liberado",
+        "quarentena",
+        "bloqueado",
+        "obsoletas",
+        "nao_classificadas"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "liberado": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarentena": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bloqueado": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "obsoletas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nao_classificadas": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "pasta",
+              "integridade_interna",
+              "digest_declarado",
+              "policy_digest"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/release_id"
+              },
+              "pasta": {
+                "type": "string"
+              },
+              "integridade_interna": {
+                "const": true
+              },
+              "digest_declarado": {
+                "$ref": "#/$defs/digest"
+              },
+              "policy_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "pasta",
+              "integridade_interna",
+              "motivo"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/release_id"
+              },
+              "pasta": {
+                "type": "string"
+              },
+              "integridade_interna": {
+                "const": false
+              },
+              "motivo": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pendente": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tipo",
+          "ref",
+          "motivo"
+        ],
+        "properties": {
+          "tipo": {
+            "enum": [
+              "aceite",
+              "preflight",
+              "liberacao",
+              "classificacao"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "$ref": "#/$defs/unknowns"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "views": {
+      "description": "Arquivos views/*.view.yaml|json do projeto (seif.view.v1), até 32. Só leitura; a escrita é PUT /api/projeto/views/{id}. O manifesto aparece quando o arquivo passa na validação do servidor.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arquivo",
+          "id",
+          "valida",
+          "codigos",
+          "aceite_local"
+        ],
+        "properties": {
+          "arquivo": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "versao": {
+            "type": "integer"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "valida": {
+            "type": "boolean"
+          },
+          "codigos": {
+            "description": "Códigos da spec (SCHEMA, R1 a R15) das violações; vazio quando válida.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "aceite_local": {
+            "description": "A view declara exposição de evidências: é arquivo de segurança e depende de `projeto aceitar`.",
+            "type": "boolean"
+          },
+          "manifesto": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^lcs:[A-Za-z0-9._%-]+/[a-z]+/[A-Za-z0-9._%:-]+$",
+      "description": "Id estável lcs:<projeto>/<kind>/<slug>; o slug é o identificador declarado com percent-encoding."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "BANCO_AUSENTE",
+            "BANCO_ILEGIVEL",
+            "CONTEXTO_AUSENTE",
+            "DESTINOS_INVALIDOS",
+            "EXECUCAO_ILEGIVEL",
+            "FLUXO_AUSENTE",
+            "ID_DUPLICADO",
+            "MEMBROS_INDISPONIVEIS",
+            "PREFLIGHT_NAO_EXECUTADO",
+            "RELEASES_ALEM_DO_LIMITE",
+            "VIEWS_ALEM_DO_LIMITE"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unknown"
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "effect",
+        "gate",
+        "roles",
+        "availability",
+        "surface"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "effect": {
+          "enum": [
+            "read",
+            "write_local",
+            "write_remote",
+            "approve"
+          ]
+        },
+        "gate": {
+          "enum": [
+            "operator",
+            "approver",
+            "none"
+          ],
+          "description": "Autoridade mínima. Para effect read, operator aceita também o token de observador."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "operator",
+              "observer",
+              "approver",
+              "consumer"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^((GET|POST|PUT|PATCH|DELETE) /api/\\S+|langchain-seif [a-z -]+)$"
+        }
+      },
+      "if": {
+        "properties": {
+          "availability": {
+            "const": "unavailable"
+          }
+        },
+        "required": [
+          "availability"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason_code"
+        ]
+      }
+    },
+    "release_id": {
+      "type": "string",
+      "pattern": "^lcs:[^/\\s][^/]*/(?:[0-9a-f]{64}|entry-[0-9]+)(?:~[0-9]+)?$",
+      "description": "Id de release igual ao do seif-cli: lcs:<projeto do release.json>/<64 hex do digest> (ou entry-<N> sem release.json legível; sufixo ~n se repetido)."
+    }
+  }
+}

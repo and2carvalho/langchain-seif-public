@@ -1,0 +1,13 @@
+{
+  "source": "seif-schema/experiments/spatial-profile",
+  "source_kind": "local-development-checkout",
+  "files": {
+    "README.md": "sha256:614b7246d2a4430be9a40a203fb362ff67771bcb64fa2b52866b595fb39067c1",
+    "common.schema.json": "sha256:7dff18016e8e1176297c94d789b8db138df3ebdbc892c8fc668b34fc0a933a27",
+    "context-entry-v1.schema.json": "sha256:f8ceda14622625cba94a9eede896bdc57c8f0740a9d8c8453000bf14d9379795",
+    "registry.json": "sha256:8e52f0b473cc6bbf42f34f9cf960bca5360247f0d2870c8ebc2aaf8df82c8926",
+    "session-lineage-v1.schema.json": "sha256:df565bfc36a008ea130459061a7257fce7b9ab1095424e81ab22f09838f582e5",
+    "spatial-profile-v1.schema.json": "sha256:0832707f4622c2d11de1ed94bd5f02c030e5d156fb10675038adf40c6cd8c340"
+  },
+  "source_revision": "3f925f6dea1746e0a18e79904b67213a84cd026e"
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/spatial-profile/session-lineage-v1.schema.json",
+  "title": "seif.session-lineage.v1",
+  "description": "A session handoff with explicit parentage, contained anchor checking, handback and inferred sibling context-family measures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "session", "spawned_from", "task", "anchor", "scope_check", "handback", "context_family"],
+  "properties": {
+    "schema": {"const": "seif.session-lineage.v1"},
+    "session": {"$ref": "common.schema.json#/$defs/SessionRef"},
+    "spawned_from": {"anyOf": [{"$ref": "common.schema.json#/$defs/SessionRef"}, {"type": "null"}]},
+    "task": {"$ref": "#/$defs/Task"},
+    "anchor": {"$ref": "common.schema.json#/$defs/Anchor"},
+    "scope_check": {"$ref": "#/$defs/ScopeCheck"},
+    "handback": {"$ref": "#/$defs/Handback"},
+    "context_family": {"$ref": "#/$defs/ContextFamily"}
+  },
+  "$defs": {
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "objective"],
+      "properties": {
+        "ref": {"$ref": "common.schema.json#/$defs/Ref"},
+        "objective": {"$ref": "common.schema.json#/$defs/SafeText"}
+      }
+    },
+    "ScopeCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parent_scope", "child_anchor", "result"],
+      "properties": {
+        "parent_scope": {"$ref": "common.schema.json#/$defs/Scope"},
+        "child_anchor": {"type": "string", "pattern": "^(?:host|workspace:[^/\\\\.][^\\\\]*|lite:[^/\\\\.][^\\\\]*)$"},
+        "result": {"enum": ["contained", "refused"]}
+      }
+    },
+    "Handback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["destination", "state"],
+      "properties": {
+        "destination": {"$ref": "common.schema.json#/$defs/Ref"},
+        "state": {"enum": ["pending", "delivered", "refused", "unknown"]}
+      }
+    },
+    "ContextFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["siblings", "nucleus", "petals", "is_sunflower", "method", "epistemic"],
+      "properties": {
+        "siblings": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/SessionRef"}},
+        "nucleus": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/Ref"}},
+        "petals": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/Petal"}},
+        "is_sunflower": {"type": "boolean"},
+        "method": {"const": "set-intersection-disjoint-petals"},
+        "epistemic": {"const": "INFERRED"},
+        "measures": {"$ref": "#/$defs/Measures"}
+      }
+    },
+    "Measures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mean_width", "incremental_cost", "dimensions", "method", "epistemic"],
+      "properties": {
+        "mean_width": {"type": "number"},
+        "incremental_cost": {"type": "number"},
+        "dimensions": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+        "method": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "epistemic": {"const": "INFERRED"}
+      }
+    },
+    "Petal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session", "items"],
+      "properties": {
+        "session": {"$ref": "common.schema.json#/$defs/SessionRef"},
+        "items": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/Ref"}}
+      }
+    }
+  }
+}

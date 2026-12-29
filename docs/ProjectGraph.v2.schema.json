@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:langchain-seif:schema:project-graph.v2",
+  "title": "langchain-seif.project-graph.v2",
+  "description": "Grafo de recursos neutro (`projeto grafo --json`, GET /api/projeto/grafo). Nós com id lcs: estável; cada aresta diz quem a afirma (origin).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "nodes",
+    "edges",
+    "unknowns",
+    "maxNodes",
+    "truncated"
+  ],
+  "properties": {
+    "formato": {
+      "const": "langchain-seif.project-graph.v2"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "tipo",
+          "rotulo"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "capability",
+              "context",
+              "destination",
+              "flow",
+              "invariant",
+              "member",
+              "objective",
+              "profile",
+              "project",
+              "release",
+              "skill",
+              "source",
+              "team",
+              "tool",
+              "toolkit"
+            ]
+          },
+          "tipo": {
+            "enum": [
+              "projeto",
+              "equipe",
+              "agente",
+              "objetivo",
+              "perfil",
+              "fluxo",
+              "toolkit",
+              "fonte",
+              "invariante",
+              "capacidade",
+              "contexto",
+              "skill",
+              "tool"
+            ]
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "db_id": {
+            "type": "integer",
+            "description": "Informativo: o id do banco muda quando o banco é recriado; o id lcs: não."
+          },
+          "consumer": {
+            "type": "string"
+          },
+          "modo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "executor": {
+            "type": "string"
+          },
+          "efeito": {
+            "type": "string"
+          },
+          "liberacao": {
+            "type": "string"
+          },
+          "contrato_digest": {
+            "type": "string"
+          },
+          "tipo_fonte": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "de",
+          "para",
+          "relacao",
+          "origin"
+        ],
+        "properties": {
+          "de": {
+            "$ref": "#/$defs/id"
+          },
+          "para": {
+            "$ref": "#/$defs/id"
+          },
+          "relacao": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "description": "db:<tabela> ou o arquivo declarativo que afirma a aresta"
+          },
+          "obrigatorio": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "$ref": "#/$defs/unknowns"
+    },
+    "maxNodes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^lcs:[A-Za-z0-9._%-]+/[a-z]+/[A-Za-z0-9._%:-]+$",
+      "description": "Id estável lcs:<projeto>/<kind>/<slug>; o slug é o identificador declarado com percent-encoding."
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "BANCO_AUSENTE",
+            "BANCO_ILEGIVEL",
+            "CONTEXTO_AUSENTE",
+            "DESTINOS_INVALIDOS",
+            "EXECUCAO_ILEGIVEL",
+            "FLUXO_AUSENTE",
+            "ID_DUPLICADO",
+            "MEMBROS_INDISPONIVEIS",
+            "PREFLIGHT_NAO_EXECUTADO",
+            "RELEASES_ALEM_DO_LIMITE",
+            "VIEWS_ALEM_DO_LIMITE"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unknown"
+      }
+    }
+  }
+}

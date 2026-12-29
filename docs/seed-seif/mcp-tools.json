@@ -1,0 +1,2000 @@
+[
+  {
+    "name": "artifact_read",
+    "description": "Read a workspace .seif artifact (SEIF-ENVELOPE-v1). Returns the parsed frontmatter and JSON body.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "workspace-relative path to the .seif file"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "artifact_validate",
+    "description": "Validate a .seif file structure and integrity (local, no network). Applies the pinned per-type schema when the artifact protocol is registered.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "workspace-relative path to the .seif file"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_abandon",
+    "description": "Abandon one active unused WorkspaceResource claim through the canonical Application owner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_admit",
+    "description": "Admit one exact request-scoped WorkspaceResource claim through the canonical Application owner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "authorization_basis": {
+          "type": "string"
+        },
+        "authenticated_caller": {
+          "type": "string"
+        },
+        "execution_principal": {
+          "type": "string"
+        },
+        "authority_domain": {
+          "type": "string"
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "grant_id": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        },
+        "resource_key": {
+          "type": "string"
+        },
+        "source_binding": {
+          "type": "string"
+        },
+        "source_revision": {
+          "type": "string"
+        },
+        "source_tree": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "max_effect_count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "authorization_basis",
+        "authenticated_caller",
+        "execution_principal",
+        "authority_domain",
+        "subject_id",
+        "grant_id",
+        "claim_id",
+        "workspace_id",
+        "resource_key",
+        "source_binding",
+        "source_revision",
+        "source_tree",
+        "destination",
+        "operation",
+        "max_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_bind",
+    "description": "Bind one exact WorkspaceResource subject through the canonical Application owner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "authority_domain": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string"
+        },
+        "resource_key": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "effect_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authority_domain",
+        "workspace_id",
+        "resource_key",
+        "relation",
+        "effect_class"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_discovery",
+    "description": "Discover the typed WorkspaceResource authority control surface and whether the canonical Application owner is wired.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_grant",
+    "description": "Create one exact WorkspaceResource grant through the canonical Application owner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "authorization_basis": {
+          "type": "string"
+        },
+        "authority_domain": {
+          "type": "string"
+        },
+        "administrator": {
+          "type": "string"
+        },
+        "execution_principal": {
+          "type": "string"
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "effect_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authorization_basis",
+        "authority_domain",
+        "administrator",
+        "execution_principal",
+        "subject_id",
+        "effect_class"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_observe",
+    "description": "Observe one canonical WorkspaceResource claim from Engine-owned durable state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "authority_control_revoke",
+    "description": "Revoke one exact WorkspaceResource grant by identity through the canonical Application owner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "grant_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "grant_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "classification_check",
+    "description": "Classify text sensitivity as PUBLIC, INTERNAL, or CONFIDENTIAL using the SEIF auto-classifier (local, no network).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "the text to classify"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "configuration_topology",
+    "description": "Resolve the same live, typed, read-only configuration topology exposed by `seif topology resolve`; preserves layers, fact planes, provenance, freshness, and explicit UNKNOWN/UNASSIGNED without recomputing semantics in MCP.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "workspace root; defaults to the MCP workspace root"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_expand",
+    "description": "Open one frontier reference of a context_select session, using the same owner, ledger, budget and staleness rules as `seif ctx expand`; denied expansions are recorded and returned.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "verified Workspace identity (required over HTTP)"
+        },
+        "session": {
+          "type": "string",
+          "description": "selection session created by context_select"
+        },
+        "ref": {
+          "type": "string",
+          "description": "frontier reference from the selection boundary"
+        }
+      },
+      "required": [
+        "session",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_project",
+    "description": "Resolve the canonical local application context. Read-only; uses the same application context projection as the CLI.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_root": {
+          "type": "string"
+        },
+        "pod_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_query",
+    "description": "USE WHEN you need to find relevant code/docs WITHOUT reading whole files (refs first) — lexical pre-filter over structural chunks, returns unresolved ChunkRefs JSON (local, read-only).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "top": {
+          "type": "integer"
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "top"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_retrieve",
+    "description": "USE WHEN you need the actual code/doc SLICES (after context_query refs) instead of loading whole files — orchestrator retrieval loop (local chunk-refs → engine resolved slices). Prefer refs first; slices as needed. Fail-soft when engine unreachable.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "top": {
+          "type": "integer"
+        },
+        "refs_only": {
+          "type": "boolean"
+        },
+        "max_chars": {
+          "type": "integer"
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "top",
+        "refs_only",
+        "max_chars"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_select",
+    "description": "Select governed context from the Workspace store under an installed profile policy, using the same owner and rules as `seif ctx select`; an optional session enables bounded context_expand calls.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "verified Workspace identity (required over HTTP)"
+        },
+        "profile": {
+          "type": "string",
+          "description": "context policy profile installed in the Workspace"
+        },
+        "verb": {
+          "type": "string",
+          "description": "verb declared by the profile"
+        },
+        "query": {
+          "type": "string",
+          "description": "selection query"
+        },
+        "session": {
+          "type": "string",
+          "description": "optional session name that enables bounded expansions"
+        }
+      },
+      "required": [
+        "profile",
+        "verb",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "execution_trace",
+    "description": "Compose a read-only implementation trace from explicit execution, observation, Evidence, and delivery references; timestamps never establish causality.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "objective_ref": {
+          "type": "string"
+        },
+        "cycle_ref": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "object",
+          "properties": {
+            "execution_id": {
+              "type": "string"
+            },
+            "consumer_id": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            },
+            "target_ref": {
+              "type": "string"
+            },
+            "workspace_ref": {
+              "type": "string"
+            },
+            "transition": {
+              "type": "string"
+            },
+            "effect_type": {
+              "type": "string"
+            },
+            "effect_source_revision": {
+              "type": "string"
+            },
+            "effect_verified": {
+              "type": "boolean"
+            },
+            "before_materialized": {
+              "type": "boolean"
+            },
+            "after_materialized": {
+              "type": "boolean"
+            },
+            "observed_ref": {
+              "type": "string"
+            },
+            "executed_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "execution_id",
+            "consumer_id",
+            "claim_id",
+            "target_ref",
+            "transition",
+            "effect_type",
+            "effect_verified",
+            "before_materialized",
+            "after_materialized"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string"
+            },
+            "observation_type": {
+              "type": "string"
+            },
+            "observer_ref": {
+              "type": "string"
+            },
+            "subject_ref": {
+              "type": "string"
+            },
+            "sourceRevision": {
+              "type": "string"
+            },
+            "source_anchors": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "measured": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "method": {
+              "type": "string"
+            },
+            "observed_at": {
+              "type": "string"
+            },
+            "completeness": {
+              "type": "string"
+            },
+            "limits": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "provenance_refs": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "context_refs": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "observation_id",
+            "observation_type",
+            "observer_ref",
+            "sourceRevision",
+            "source_anchors",
+            "measured",
+            "method",
+            "observed_at",
+            "completeness"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "evidence_id": {
+                "type": "string"
+              },
+              "execution_id": {
+                "type": "string"
+              },
+              "observation_id": {
+                "type": "string"
+              },
+              "support_refs": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "delivery_ref": {
+          "type": "string"
+        },
+        "delivery_evidence_refs": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "execution"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "expand_source",
+    "description": "Expand one freshly resolved source relation into bounded read-only material observations; preserves the current sovereign Workspace and never opens a repository as a Workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "verified Workspace identity"
+        },
+        "relation_selector": {
+          "type": "string",
+          "description": "current relation selector from the Product relation graph"
+        },
+        "target_ref": {
+          "type": "string",
+          "description": "target ref from the selected current relation"
+        },
+        "objective": {
+          "type": "string",
+          "description": "optional objective used to resolve the fresh Product"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "relation_selector",
+        "target_ref"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "get_hygiene_status",
+    "description": "Return the STORE-v2 hygiene status (pending counts, last local check, synced snapshot) — projected from the workspace summary. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        }
+      },
+      "required": [
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "get_members_status",
+    "description": "Return the members snapshot status (git pins, owner trio, canonical_writer) — projected from the workspace summary. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        }
+      },
+      "required": [
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "get_pod",
+    "description": "Get a single compose pod by its namespace id (user-slug/pod-slug), with images + members. Calls the SEIF engine — requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pod_id": {
+          "type": "string",
+          "description": "pod namespace id (user-slug/pod-slug)"
+        }
+      },
+      "required": [
+        "pod_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "get_workspace_summary",
+    "description": "Fetch the enriched workspace summary (store_v2 hygiene, members_local, sync_local, ratified config) from the SEIF engine. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        }
+      },
+      "required": [
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "governed_runtime_execution",
+    "description": "Request the accepted governed ENSURE_ENGINE_RUNTIME_ACTIVE progression for the fixed oracle-engine runtime. The Product re-resolves fresh live reality, requalifies, and evaluates execution-time authority; this MCP tool neither evaluates authority nor executes an effect. Possession of this tool is not authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "desired": {
+          "type": "string",
+          "description": "desired runtime condition (default ACTIVE)"
+        },
+        "principal": {
+          "type": "string",
+          "description": "requester principal/profile handle; provenance only, never authority"
+        },
+        "proposal_coordinate": {
+          "type": "string",
+          "description": "c404 proposal coordinate being requested"
+        },
+        "proposal_basis": {
+          "type": "string",
+          "description": "expected c404 proposal basis fingerprint (currentness assertion)"
+        },
+        "controlled_subject": {
+          "type": "string",
+          "description": "subject coordinate resolved by the Product binding layer: disposable-engine|inactive|unknown (default live oracle-engine)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "how",
+    "description": "USE WHEN you need to find the right SEIF CLI verb for a natural-language intent — ranked verb-docs from the shipped capability catalog (parity with seif how). Free, local, lexical-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string",
+          "description": "Natural-language intent describing what you want to do"
+        },
+        "top": {
+          "type": "integer",
+          "description": "Maximum verb-docs to return (default 3)"
+        }
+      },
+      "required": [
+        "intent",
+        "top"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "list_pods",
+    "description": "List the compose pods visible to the workspace key (with their images). Calls the SEIF engine — requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "log_append",
+    "description": "Submit an attestation to the SEIF transparency log, returning entry id + sequence. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "entry_type": {
+          "type": "string",
+          "description": "entry type (default agent.attestation)"
+        },
+        "classification": {
+          "type": "string",
+          "description": "PUBLIC|INTERNAL|CONFIDENTIAL (default INTERNAL)"
+        },
+        "primary_content_sha256": {
+          "type": "string",
+          "description": "hex sha256 of the attested artifact (optional)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "log_get",
+    "description": "Fetch a seif-log entry by id and INDEPENDENTLY verify its RFC-6962 inclusion proof + signed tree head. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "description": "the seif-log entry id (UUID or log_<uuid>)"
+        }
+      },
+      "required": [
+        "entry_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "memory_query",
+    "description": "USE WHEN you need to RECALL a past decision, 'where did we decide X', or project history — ranked memory + knowledge hits (parity with seif memory query). Optional semantic blend via local Ollama; uses embedding cache when present.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "top": {
+          "type": "integer"
+        },
+        "semantic": {
+          "type": "boolean"
+        },
+        "no_knowledge": {
+          "type": "boolean"
+        },
+        "root": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "top",
+        "semantic",
+        "no_knowledge"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "memory_surface",
+    "description": "On demand, retrieve the cross-AI memory summary for a task that needs prior context.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_root": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "node_perspective",
+    "description": "Discover all locally registered Workspaces from the host Node registry without requiring a process CWD. Returns workspace_id, availability, workspace_refs, and per-ref navigation affordances. Call before open_perspective when the consumer does not know the current workspace path.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "ollama_chat",
+    "description": "Chat with local Ollama (free, no engine). Uses the SEIF regex `should_rag_query` (Wave A) to decide whether RAG context would be relevant; reports the decision + the live semantic index freshness (.seif/.cache/memory-embeddings/, rebuilt via `seif memory reindex`) so the caller can introspect. Wave D MVP: stateless (no thread persistence); RAG decision-surface only (does not retrieve context — that lands in a future wave).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "the user prompt to send to the local model"
+        },
+        "model": {
+          "type": "string",
+          "description": "Ollama model tag (default qwen2.5:7b)"
+        },
+        "host": {
+          "type": "string",
+          "description": "Ollama server base URL (default http://127.0.0.1:11434)"
+        },
+        "use_rag": {
+          "type": [
+            "null",
+            "boolean"
+          ],
+          "description": "whether to evaluate the RAG-relevance heuristic (default true)"
+        },
+        "thread_id": {
+          "type": "string",
+          "description": "opaque thread label (default \"mcp\"; not persisted in Wave D MVP)"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "open_perspective",
+    "description": "Traverse exactly one freshly resolved grounded Product relation into a bounded read-only Perspective; never materializes resources, grants authority, or persists context.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace_id from node_perspective; resolved internally — path is not required or disclosed"
+        },
+        "current_root": {
+          "type": "string",
+          "description": "current Product perspective root; defaults to MCP workspace root"
+        },
+        "current_ref": {
+          "type": "string",
+          "description": "optional current perspective ref"
+        },
+        "relation_selector": {
+          "type": "string",
+          "description": "stable selector from the Product relation graph"
+        },
+        "target_ref": {
+          "type": "string",
+          "description": "target ref from the selected relation"
+        },
+        "objective": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "relation_selector",
+        "target_ref"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "product_motor",
+    "description": "Resolve the current SEIF perspective, offline Suite topology, and applicable capabilities for a target/objective. Read-only: distinguishes current observation from proposed composition, reports ambiguity, and never mutates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "target directory; defaults to the MCP workspace root"
+        },
+        "workspace_id": {
+          "type": "string",
+          "description": "target Workspace identity; resolved by the serving host without requiring a filesystem path"
+        },
+        "objective": {
+          "type": "string",
+          "description": "human objective to scope applicable capabilities"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "product_operation",
+    "description": "Discover, qualify, or invoke one typed Product operation. Uses the shared Product operation surface for MATERIALIZE_ENVIRONMENT_RUNTIME_ON_NODE, ENSURE_ENGINE_RUNTIME_ACTIVE, and MATERIALIZE_WORKSPACE_RESOURCE; qualification is read-only and invocation remains subject to current effect-time authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "discover|qualify|invoke (default qualify)"
+        },
+        "operation": {
+          "type": "string",
+          "description": "exact Product operation ID"
+        },
+        "reference": {
+          "type": "string",
+          "description": "opaque Evidence reference for read-only expansion"
+        },
+        "materialization": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string"
+            },
+            "correlation_id": {
+              "type": "string"
+            },
+            "workspace_id": {
+              "type": "string"
+            },
+            "environment_ref": {
+              "type": "string"
+            },
+            "target_node_ref": {
+              "type": "string"
+            },
+            "artifact_identity": {
+              "type": "object",
+              "properties": {
+                "source_repository": {
+                  "type": "string"
+                },
+                "source_revision": {
+                  "type": "string"
+                },
+                "build_product": {
+                  "type": "string"
+                },
+                "content_digest": {
+                  "type": "string"
+                },
+                "platform_runtime_class": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source_repository",
+                "source_revision",
+                "build_product",
+                "content_digest",
+                "platform_runtime_class"
+              ],
+              "additionalProperties": false
+            },
+            "runtime_oci": {
+              "type": "object",
+              "properties": {
+                "image_id": {
+                  "type": "string"
+                },
+                "image_digest": {
+                  "type": "string"
+                },
+                "manifest_digest": {
+                  "type": "string"
+                },
+                "runtime_image": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "presented_principal": {
+              "type": "string"
+            }
+          },
+          "description": "typed materialization request",
+          "required": [
+            "workspace_id",
+            "environment_ref",
+            "target_node_ref",
+            "artifact_identity"
+          ],
+          "additionalProperties": false
+        },
+        "activation": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string"
+            },
+            "correlation_id": {
+              "type": "string"
+            },
+            "workspace_id": {
+              "type": "string"
+            },
+            "environment_ref": {
+              "type": "string"
+            },
+            "target_node_ref": {
+              "type": "string"
+            },
+            "runtime_subject": {
+              "type": "object",
+              "properties": {
+                "locus": {
+                  "type": "string"
+                },
+                "service": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "locus",
+                "service",
+                "role"
+              ],
+              "additionalProperties": false
+            },
+            "artifact_identity": {
+              "type": "object",
+              "properties": {
+                "source_repository": {
+                  "type": "string"
+                },
+                "source_revision": {
+                  "type": "string"
+                },
+                "build_product": {
+                  "type": "string"
+                },
+                "content_digest": {
+                  "type": "string"
+                },
+                "platform_runtime_class": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source_repository",
+                "source_revision",
+                "build_product",
+                "content_digest",
+                "platform_runtime_class"
+              ],
+              "additionalProperties": false
+            },
+            "runtime_oci": {
+              "type": "object",
+              "properties": {
+                "image_id": {
+                  "type": "string"
+                },
+                "image_digest": {
+                  "type": "string"
+                },
+                "manifest_digest": {
+                  "type": "string"
+                },
+                "runtime_image": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "materialization_postcondition_ref": {
+              "type": "string"
+            },
+            "presented_principal": {
+              "type": "string"
+            }
+          },
+          "description": "typed activation request",
+          "required": [
+            "workspace_id",
+            "environment_ref",
+            "target_node_ref",
+            "runtime_subject",
+            "artifact_identity"
+          ],
+          "additionalProperties": false
+        },
+        "workspace_resource": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string"
+            },
+            "correlation_id": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string"
+            },
+            "local_workspace_id": {
+              "type": "string"
+            },
+            "resource_key": {
+              "type": "string"
+            },
+            "expected_source_revision": {
+              "type": "string"
+            },
+            "admission_context": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "claimReference": {
+                  "type": "string"
+                },
+                "ownerBindingReference": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "claimReference",
+                "ownerBindingReference"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "description": "typed WorkspaceResource request",
+          "required": [
+            "resource_key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "provenance_sign",
+    "description": "Sign text with the local Ed25519 signing key, returning a SEIF evidence frame (local provenance, no network). Requires `seif key generate` first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "the text payload to sign"
+        },
+        "classification": {
+          "type": "string",
+          "description": "PUBLIC|INTERNAL|CONFIDENTIAL (default INTERNAL)"
+        },
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier (default ws_local)"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "provenance_verify",
+    "description": "Verify a SEIF evidence frame (JSON): recompute the canonical hash, check the Ed25519 signature, re-derive the evidence id (local, no network).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "type": "string",
+          "description": "the SEIF evidence frame as JSON"
+        }
+      },
+      "required": [
+        "frame"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_assignments",
+    "description": "USE WHEN you need to see who is assigned to what in the relay — lists ACTIVE handoff assignments (executor_id + watch_slugs). Local, metadata-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "executor_id": {
+          "type": "string"
+        },
+        "stale_only": {
+          "type": "boolean"
+        },
+        "include_all": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_cancel",
+    "description": "USE WHEN you need to withdraw a never-claimed QUEUED brief (or sweep queued-stale) — synthesizes CLOSED handoff; does not delete the brief. Mirror of `seif relay cancel`. A2A analog: Task canceled.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "queued_stale": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "confirm": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_claim",
+    "description": "USE WHEN you need to take ownership of a relay slug as an executor — claims ACTIVE ownership for an executor_id. Refuses on visible conflict unless also_watch.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "type": "integer"
+        },
+        "also_watch": {
+          "type": "boolean"
+        },
+        "no_path_claim": {
+          "type": "boolean"
+        },
+        "force_path_claim": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "slug",
+        "executor_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_close",
+    "description": "USE WHEN you need to terminally finish a relay assignment or sweep stale ACTIVE claims — Mirror of `seif relay close`. For never-claimed QUEUED briefs use relay_cancel (A2A analog: Task complete, not canceled).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "confirm": {
+          "type": "boolean"
+        },
+        "stale_after": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_inbox_mine",
+    "description": "USE WHEN you need to read PEER-NOTEs addressed to you — Mirror of `seif relay inbox mine`. Also surfaced in the workspace context's unread peer notes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "executor_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_inbox_send",
+    "description": "USE WHEN you need to leave a durable PEER-NOTE for another agent on the host-tier relay inbox — Mirror of `seif relay inbox send <peer_id> --note <path> --ref <slug>`. peer_id must be a live executor_id from relay_peers (do not invent cursor-peer).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_id": {
+          "type": "string"
+        },
+        "note_path": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "peer_id",
+        "note_path",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_next",
+    "description": "USE WHEN you need to pick up the next QUEUED task as an executor — atomically claims the oldest queued brief (executor_id: auto). Mirror of `seif relay next`; use when the context reports a queued task.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "executor_id": {
+          "type": "string"
+        },
+        "repos": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "no_path_claim": {
+          "type": "boolean"
+        },
+        "force_path_claim": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "executor_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_notify",
+    "description": "USE WHEN you need decide+notify: write a durable PEER-NOTE then publish a bus pointer — Mirror of `seif relay notify`. Bus may have 0 subscribers; the file is source of truth.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_id": {
+          "type": "string"
+        },
+        "note_path": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "peer_id",
+        "note_path",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_peers",
+    "description": "USE WHEN you need the live peer roster (SEIF_EXECUTOR_IDs from concurrent seif start) — Mirror of `seif relay peers`. Address inbox/notify to these ids only.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_poll",
+    "description": "USE WHEN you need to TRACK a peer agent's progress or see what's queued/done in the relay (the answer to 'I can't see their TTY') — single-shot filtered poll; returns metadata events + next_token (mtime-based).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slugs": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "since_token": {
+          "type": "string"
+        },
+        "block_ms": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "relay_release",
+    "description": "USE WHEN you need to hand a claimed task back to the queue — releases an ACTIVE relay claim back to dispatch. Mirror of `seif relay release`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "runtime_identity",
+    "description": "Return this MCP server's actual artifact, embedded build provenance, role, and exposed runtime capabilities.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "runtime_observation",
+    "description": "Return a factual point-in-time observation of this MCP runtime and local host; read-only and authority-free.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_root": {
+          "type": "string",
+          "description": "explicit Workspace materialization locator; omitted means NOT_OBSERVED"
+        },
+        "accepted_artifact": {
+          "type": "string",
+          "description": "accepted artifact coordinate; reported separately from the observed coordinate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "runtime_proposal",
+    "description": "Interpret a factual runtime observation into bounded candidate transitions; read-only and never authorized or executed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_root": {
+          "type": "string",
+          "description": "explicit Workspace materialization locator; omitted means NOT_OBSERVED"
+        },
+        "accepted_artifact": {
+          "type": "string",
+          "description": "accepted artifact coordinate; reported separately from the observed coordinate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "seif_invoke",
+    "description": "Invoke a SEIF governance action with structured params. USE WHEN you need to: REMEMBER a durable fact (memory_add) · DEFER work for the next cycle (pending_register) · open/close a unit of work (cycle_start/close_ritual) · APPEND an amendment with no re-sign (amend) · hand off / pick up relay work (relay_brief/relay_handback/relay_next). Full action list in the action param.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "the governance action (e.g. pending_register, decision_create)"
+        },
+        "params": {
+          "type": "object",
+          "description": "JSON object with action-specific parameters",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "session_orient",
+    "description": "Return an on-demand snapshot of workspace state, task context, and memory.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_root": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "executor_id": {
+          "type": "string"
+        },
+        "watch_slugs": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_chars": {
+          "type": "integer"
+        },
+        "recent_days": {
+          "type": "integer"
+        },
+        "track": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "submit_local_snapshot",
+    "description": "Submit a local CLI snapshot (hygiene/members/sync/config) to the engine. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        },
+        "snapshot_kind": {
+          "type": "string",
+          "description": "snapshot kind (hygiene|members|sync|config|…)"
+        },
+        "recorded_at": {
+          "type": "string",
+          "description": "RFC3339 timestamp the snapshot was recorded locally"
+        },
+        "payload": {
+          "type": "object",
+          "description": "the snapshot body",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "workspace_id",
+        "snapshot_kind",
+        "recorded_at",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "sync",
+    "description": "Push the local .seif/ workspace state to the engine mirror + transparency log, returning the verify URL + log entry id. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        },
+        "root": {
+          "type": "string",
+          "description": "workspace root containing .seif/ (default: server cwd)"
+        },
+        "session": {
+          "type": "string",
+          "description": "session label embedded in the manifest"
+        }
+      },
+      "required": [
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "watermark_embed",
+    "description": "Sign a watermark-embed provenance envelope for an (input, output) audio file pair via the SEIF engine. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "input_path": {
+          "type": "string",
+          "description": "path to the original (unmarked) audio file"
+        },
+        "output_path": {
+          "type": "string",
+          "description": "path to the watermarked audio file"
+        },
+        "classification": {
+          "type": "string",
+          "description": "PUBLIC|INTERNAL|CONFIDENTIAL (default INTERNAL)"
+        },
+        "format": {
+          "type": "string",
+          "description": "audio format descriptor (default wav/pcm-s16le-44100)"
+        },
+        "symbols": {
+          "type": "integer"
+        },
+        "reps": {
+          "type": "integer"
+        },
+        "duration_ms": {
+          "type": "integer"
+        },
+        "amplitude_db": {
+          "type": "number"
+        },
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        }
+      },
+      "required": [
+        "input_path",
+        "output_path",
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "watermark_extract",
+    "description": "Look up the signed watermark envelope for a recovered audio file via the SEIF engine. Requires a workspace key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "recovered_path": {
+          "type": "string",
+          "description": "path to the recovered (suspect) audio file"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "workspace_id": {
+          "type": "string",
+          "description": "workspace identifier"
+        }
+      },
+      "required": [
+        "recovered_path",
+        "workspace_id"
+      ],
+      "additionalProperties": false
+    },
+    "servidor": "seif"
+  },
+  {
+    "name": "context_compass",
+    "description": "Start here for any task. Returns the task-specific working set with source locators (and, under a currentness rule, when each was last checked), relevant negative space, unknowns, one next action and a self-verifying checkpoint. STALE means the knowledge exists but is out of date or undated: never present it as current. Call it again with the same task and checkpoint after edits to expose structural drift even when Context Tests still pass.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "The user's task or question, in their own words."
+        },
+        "profile": {
+          "type": "string",
+          "description": "Agent profile id (optional)."
+        },
+        "checkpoint": {
+          "type": "string",
+          "description": "Opaque checkpoint returned by the first call (optional; pass it after edits)."
+        }
+      },
+      "required": [
+        "task"
+      ]
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_resolve",
+    "description": "What an agent of this repository receives for a question: each layer selected or cut and why, the sections and the rendered context. Use it before answering on behalf of the business.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The question or task, in the customer's words."
+        },
+        "profile": {
+          "type": "string",
+          "description": "Agent profile id (optional; seif doctor lists them)."
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_find",
+    "description": "The knowledge sections that answer a question, with their locators (file.md#heading) and text. Use the locator to verify a fact; do not show it to the person you answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "What you need to know."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_test",
+    "description": "Run the context tests (no model calls): each test proves a question reaches the knowledge that answers it. Run after changing knowledge or an agent profile.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "test": {
+          "type": "string",
+          "description": "One test id (optional)."
+        }
+      }
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_doctor",
+    "description": "Health check of the repository: knowledge an agent never receives (silent truncation), template or undecided text, untested layers, stale files, budget pressure and failing tests, each with the file to change.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_learn",
+    "description": "Turn real conversations into context checks: each customer question is COVERED (the agent receives the answer), MISSED (the answer exists but the agent does not receive it), STALE (the answer exists but is out of date or undated under its currentness rule) or GAP (nobody wrote it). Long digit runs (CPF, NIS, phone numbers) are removed from questions. With write=true, answered questions become non-blocking tests under tests/learned/.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Conversation file or folder inside the repository (Markdown chat logs, CSV with direction/text, or plain text)."
+        },
+        "profile": {
+          "type": "string",
+          "description": "Agent profile id (optional)."
+        },
+        "us": {
+          "type": "string",
+          "description": "Comma-separated names of the business side to ignore (optional)."
+        },
+        "write": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_why",
+    "description": "Why a section is (or is not) in the context for a question.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The question."
+        },
+        "material": {
+          "type": "string",
+          "description": "Part of a locator, layer or section title."
+        }
+      },
+      "required": [
+        "query",
+        "material"
+      ]
+    },
+    "servidor": "seif-context"
+  },
+  {
+    "name": "context_report_gap",
+    "description": "Report that you could not answer a question for the business, so the owner of the knowledge sees it on the Gaps board and can fix it. Call it when the context was blocked, nobody wrote the answer, it was out of date, or a lookup was empty. The question is stored with personal data removed. The runtime also records gaps on its own; this adds what you noticed in the conversation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "The question you could not answer, in the customer words."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why, if you know: NO_MATERIAL, STALE, BUDGET_TRIMMED, LOOKUP_EMPTY… (optional)."
+        },
+        "situation": {
+          "type": "string",
+          "description": "blocked, gap or stale (optional)."
+        },
+        "note": {
+          "type": "string",
+          "description": "What you noticed that would help the owner (optional)."
+        }
+      },
+      "required": [
+        "question"
+      ]
+    },
+    "servidor": "seif-context"
+  }
+]

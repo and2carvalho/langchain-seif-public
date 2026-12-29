@@ -1,0 +1,5 @@
+sha256  74fdf352af88c33a0abe93be004f85cad646b6d1b1c5c7b7025c4e98c484c802  Brainstorm-v2-selado.md
+selado em 2026-12-04
+motivo: todas as perguntas foram respondidas (decisoes 62 a 91 em docs/06); nada em aberto
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v2-selado.md
+sucessor: nenhum. Perguntas novas entram em docs/06 como proposta, ou num Brainstorm-v3 so quando houver o que perguntar

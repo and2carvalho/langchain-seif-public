@@ -1,0 +1,211 @@
+{
+  "schema": "seif.view-source-type.v1",
+  "id": "langchain-seif.project-graph.v2",
+  "version": "2.1.0",
+  "title": "Grafo de recursos de um projeto langchain-seif",
+  "description": "Grafo neutro dos recursos do projeto, com ids estáveis lcs e a origem de cada aresta. Só leitura.",
+  "producer": {
+    "name": "langchain-seif",
+    "adapter": "http-json"
+  },
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "equipe_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "max_nos": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      }
+    }
+  },
+  "response": {
+    "format": "langchain-seif.project-graph.v2",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "formato": {
+          "const": "langchain-seif.project-graph.v2"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "tipo": {
+                "type": "string"
+              },
+              "rotulo": {
+                "type": "string"
+              },
+              "db_id": {
+                "type": "integer"
+              },
+              "consumer": {
+                "type": "string"
+              },
+              "modo": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "executor": {
+                "type": "string"
+              },
+              "efeito": {
+                "type": "string"
+              },
+              "liberacao": {
+                "type": "string"
+              },
+              "contrato_digest": {
+                "type": "string"
+              },
+              "tipo_fonte": {
+                "type": "string"
+              },
+              "estado": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "tipo",
+              "rotulo"
+            ]
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "de": {
+                "type": "string"
+              },
+              "para": {
+                "type": "string"
+              },
+              "relacao": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string"
+              },
+              "obrigatorio": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "de",
+              "para",
+              "relacao",
+              "origin"
+            ]
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "detail"
+            ]
+          }
+        },
+        "maxNodes": {
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formato",
+        "nodes",
+        "edges",
+        "unknowns",
+        "maxNodes",
+        "truncated"
+      ]
+    }
+  },
+  "outputs": {
+    "graph": {
+      "shape": "graph",
+      "title": "Grafo de recursos",
+      "fields": {
+        "nodes": "nodes",
+        "edges": "edges",
+        "id": "id",
+        "kind": "kind",
+        "label": "rotulo",
+        "edge_from": "de",
+        "edge_to": "para",
+        "edge_relation": "relacao"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "nodes": {
+      "shape": "table",
+      "title": "Recursos",
+      "path": "nodes",
+      "fields": {
+        "id": "id",
+        "kind": "kind",
+        "label": "rotulo"
+      },
+      "epistemic": {
+        "default": "KNOWN"
+      }
+    },
+    "unknowns": {
+      "shape": "table",
+      "title": "Desconhecidos",
+      "path": "unknowns",
+      "fields": {
+        "id": "code",
+        "label": "detail"
+      },
+      "epistemic": {
+        "default": "UNKNOWN"
+      }
+    }
+  },
+  "freshness": {
+    "observed_at": {
+      "from": "resolver"
+    },
+    "max_age_seconds": 600
+  },
+  "operations": [
+    {
+      "id": "projeto.grafo.ler",
+      "label": "Projeto grafo ler",
+      "effect": "read"
+    }
+  ]
+}

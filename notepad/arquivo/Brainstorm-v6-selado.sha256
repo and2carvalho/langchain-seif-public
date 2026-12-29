@@ -1,0 +1,5 @@
+8cfb7df25764f11cd36b084a246006afedced0f315c74462b00c9a93bbc16703  Brainstorm-v6-selado.md
+selado em 2026-12-05
+motivo: R1 a R10 respondidas (decisao 98 em docs/06)
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v6-selado.md
+sucessor: Brainstorm-v7 (aprovacao ligada ao payload e frescor), quando aberto

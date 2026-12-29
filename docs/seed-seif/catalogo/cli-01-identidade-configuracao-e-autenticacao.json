@@ -1,0 +1,580 @@
+{
+  "NOS": [
+    {
+      "id": "seif init [path]",
+      "label": "seif init [path]",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Scaffolds um workspace SEIF-WORKSPACE-v2 (workspace.seif.json, .seif/{memory,modules,cycles,seeds}, .seif/config.json). Dentro de contêiner v2 existente grava .seif-pointer.json.",
+      "flags": "--force, --lite, --standalone, --workspace, --title, --no-agents, --force-register-context, --wire, --force-member-store",
+      "sub": [
+        {
+          "name": "--force",
+          "desc": "Prossegue mesmo que .seif/ ou workspace.seif.json já existem (não sobrescreve identidade)."
+        },
+        {
+          "name": "--lite",
+          "desc": "Cria layout mínimo SEIF Lite (.seif-lite/) sem loja de objetos nem assinatura."
+        },
+        {
+          "name": "--standalone",
+          "desc": "Cria workspace independente mesmo que [path] esteja dentro de um contêiner v2 pai."
+        },
+        {
+          "name": "--workspace",
+          "desc": "Marca explicitamente como Workspace soberano (padrão para fontes Git não marcadas)."
+        },
+        {
+          "name": "--wire",
+          "desc": "Fia um host de IA (claude-code, cursor, gemini, grok, generic) para o agente bootar SEIF automaticamente."
+        },
+        {
+          "name": "--force-member-store",
+          "desc": "Cria workspace num diretório que outro workspace declara como membro, tornando-o independente do guarda-chuva."
+        }
+      ],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif setup <adapter>",
+      "label": "seif setup <adapter>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Instala hooks, skills, symlinks de memória e config para clientes de IA. `setup status` (também --json) é um relatório read-only por adaptador, consumido por seif-desktop.",
+      "flags": "claude-code, cursor, gemini, grok, generic, git-hooks; --force, --json, status",
+      "sub": [
+        {
+          "name": "claude-code | cursor | gemini | grok | generic",
+          "desc": "Instala integração runtime para o cliente de IA escolhido."
+        },
+        {
+          "name": "git-hooks",
+          "desc": "Instala hooks de Git para governança de artefatos nos commits."
+        },
+        {
+          "name": "status (--json)",
+          "desc": "Relatório read-only por adaptador, consumido por seif-desktop."
+        }
+      ],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config <get|set|list>",
+      "label": "seif config <get|set|list>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Lê/escreve ~/.seif/config.json. Chaves com notação pontuada (ex: engine.url). Env overrides SEIF_... sobem em leitura; writes sempre vão ao disco.",
+      "flags": "chaves notação pontuada; env SEIF_...; --json",
+      "sub": [
+        {
+          "name": "get <key>",
+          "desc": "Imprime o valor da chave (com override de env aplicado)."
+        },
+        {
+          "name": "set <key> <value>",
+          "desc": "Escreve valor na chave, preservando chaves desconhecidas."
+        },
+        {
+          "name": "list",
+          "desc": "Mostra todas as chaves com valores e status de override de env."
+        }
+      ],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif login",
+      "label": "seif login",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "GitHub OAuth contra o engine, captura token de sessão em localhost, grava ~/.seif/session_token (0600).",
+      "flags": "--port, --timeout, --no-browser, --engine-url",
+      "sub": [
+        {
+          "name": "--port",
+          "desc": "Porta local para capturar o callback do OAuth."
+        },
+        {
+          "name": "--timeout",
+          "desc": "Tempo máximo de espera pelo login no navegador."
+        },
+        {
+          "name": "--no-browser",
+          "desc": "Não abre navegador; exibe URL para copiar/colar manualmente."
+        },
+        {
+          "name": "--engine-url",
+          "desc": "URL do engine de autenticação."
+        }
+      ],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif logout",
+      "label": "seif logout",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Remove ~/.seif/session_token e ~/.seif/api_key.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif key <generate|show>",
+      "label": "seif key <generate|show>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Gera/exibe chave de assinatura Ed25519 em ~/.seif/keys/ (host tier, nunca dentro de .seif/).",
+      "flags": "--force, --output, --json",
+      "sub": [
+        {
+          "name": "generate",
+          "desc": "Gera novo par de chaves Ed25519 para assinatura de artefatos."
+        },
+        {
+          "name": "show",
+          "desc": "Exibe a chave pública já gerada."
+        },
+        {
+          "name": "--force",
+          "desc": "Sobrescreve chave existente."
+        },
+        {
+          "name": "--output",
+          "desc": "Caminho de saída para a chave."
+        },
+        {
+          "name": "--json",
+          "desc": "Emite saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation",
+      "label": "seif installation",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Credencial de instalação durável confiável + renovação de sessão (c415).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config create-workspace",
+      "label": "seif config create-workspace",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Create a new sovereign Workspace from portable config",
+      "flags": "--file",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config explain",
+      "label": "seif config explain",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Explain portable configuration fields and defaults",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config get",
+      "label": "seif config get",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Print value at key",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config init",
+      "label": "seif config init",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Create a portable desired configuration",
+      "flags": "--file, --force",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config list",
+      "label": "seif config list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show all keys and values",
+      "flags": "--json",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config plan",
+      "label": "seif config plan",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Compare desired configuration with current observations without mutation",
+      "flags": "--file",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config resolve",
+      "label": "seif config resolve",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Resolve portable desired configuration against local observations",
+      "flags": "--file",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config set",
+      "label": "seif config set",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Write value at key",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config show",
+      "label": "seif config show",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show portable config orientation and current local Workspace binding",
+      "flags": "--file, --json",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif config validate",
+      "label": "seif config validate",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Validate a portable JSONC configuration",
+      "flags": "--file",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation list",
+      "label": "seif installation list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List trusted installations registered to your principal",
+      "flags": "--engine-url",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation register",
+      "label": "seif installation register",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Generate installation keypair and register public key with the engine",
+      "flags": "--engine-url, --force, --label",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation renew-session",
+      "label": "seif installation renew-session",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Renew the session token using the trusted installation credential (no browser)",
+      "flags": "--engine-url",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation revoke",
+      "label": "seif installation revoke",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Revoke a trusted installation credential",
+      "flags": "--engine-url, --id",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif installation rotate",
+      "label": "seif installation rotate",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Rotate the installation keypair (old key signs the rotation)",
+      "flags": "--engine-url",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif key generate",
+      "label": "seif key generate",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Generate an Ed25519 signing key under ~/.seif/keys/",
+      "flags": "--force, --json, --output",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif key show",
+      "label": "seif key show",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show the public key + key path",
+      "flags": "--json",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif role governance",
+      "label": "seif role governance",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Print the hard rules for governance work",
+      "flags": "--json",
+      "sub": [],
+      "parent": "cat:cli:1",
+      "categoria": "cat:cli:1",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif init [path]",
+      "to": "seif key <generate|show>",
+      "label": "depois do init",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif key <generate|show>",
+      "to": "seif sign <file>",
+      "label": "chave para assinar",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif init [path]",
+      "to": "seif setup <adapter>",
+      "label": "wire do host de IA",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

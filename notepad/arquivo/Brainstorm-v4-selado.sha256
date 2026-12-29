@@ -1,0 +1,5 @@
+5a6534c3c224b3cbf78d9c5482a08a54f9ca5c410934d574dfd4905bcfa38cda  Brainstorm-v4-selado.md
+selado em 2026-12-05
+motivo: P1 a P8 respondidas (decisoes 95 e 96 em docs/06); nada em aberto
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v4-selado.md
+sucessor: nenhum

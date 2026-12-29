@@ -1,0 +1,21 @@
+{
+  "schema": "c20.public-snapshot-test-exclusions.v1",
+  "exclusions": [
+    {
+      "path": "tests/test_g06_evidence_export.py",
+      "reason": "Tests internal G06 evidence-export scripts excluded from the public snapshot and Python distribution."
+    },
+    {
+      "path": "tests/test_export_g06_dx_identity.py",
+      "reason": "Imports internal G06 DX identity export scripts excluded from the public snapshot."
+    },
+    {
+      "path": "tests/test_g06_g03_observed_refs.py",
+      "reason": "Imports internal G06/G03 observed-refs and evidence-export scripts excluded from the public snapshot."
+    },
+    {
+      "path": "tests/test_ownerless_g06_harness.py",
+      "reason": "Loads internal scripts/run_ownerless_g06_live.py and ownerless_g06_engine.py excluded from the public snapshot."
+    }
+  ]
+}

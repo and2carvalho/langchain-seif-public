@@ -1,0 +1,24 @@
+{
+  "origem": "seif-schema/experiments/view",
+  "commit": "69ffff1",
+  "spec": "seif-protocol/spec/core/view-manifest.md",
+  "arquivos": {
+    "common.schema.json": {
+      "sha256": "sha256:c23de14c6c46cfec1a531571ca7d41eb29cf59c46767af0c304181740a1be7c4",
+      "origem_sha256": "sha256:a9f0eac11e357b0e86fefd8998485f65338f3b4717558e6ac54e810f25b6e839",
+      "alteracao": "description de $defs/WireFormat: o nome de exemplo de outro produtor foi trocado por example.snapshot.v1 (higiene do repositório público); nada que valide mudou"
+    },
+    "view-app-v1.schema.json": {
+      "sha256": "sha256:9ce3737d39d0ee3fc1e6ea4d72a8dd8fa7b1d1df26d9971a98da4d57247f6d6a",
+      "origem_sha256": "sha256:9ce3737d39d0ee3fc1e6ea4d72a8dd8fa7b1d1df26d9971a98da4d57247f6d6a"
+    },
+    "view-source-type-v1.schema.json": {
+      "sha256": "sha256:0460ee406de69d93aef4ad77a19fd14226c2bb632a767019ef09400683f70846",
+      "origem_sha256": "sha256:0460ee406de69d93aef4ad77a19fd14226c2bb632a767019ef09400683f70846"
+    },
+    "view-v1.schema.json": {
+      "sha256": "sha256:5f64a26dcc0b55cc27b57bfc62ca6a6d59ca53dd80221424035e35f197e16325",
+      "origem_sha256": "sha256:5f64a26dcc0b55cc27b57bfc62ca6a6d59ca53dd80221424035e35f197e16325"
+    }
+  }
+}

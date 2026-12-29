@@ -1,0 +1,430 @@
+{
+  "NOS": [
+    {
+      "id": "seif push",
+      "label": "seif push",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Leva objeto-modelo do .seif/ para espelho do engine via /v1/sync (v0.5). Escaneia nativamente, computa escopo (fail-closed por share-allowlist), lê HEAD do engine, submete manifest entries[] + nucleus{parent}, faz upload de blobs, engine reconstrói merkle + gate G0-G5 + assina nucleus + avança HEAD.",
+      "flags": "[PAID] token, engine-url, remote, workspace-id, session, root, --dry-run, --no-bundle, workers, --json",
+      "sub": [
+        {
+          "name": "--dry-run",
+          "desc": "Simula push sem enviar nada ao engine."
+        },
+        {
+          "name": "--no-bundle",
+          "desc": "Desativa agrupamento de blobs em bundle."
+        },
+        {
+          "name": "workers",
+          "desc": "Número de workers para upload paralelo de blobs."
+        },
+        {
+          "name": "--json",
+          "desc": "Saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif pull",
+      "label": "seif pull",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Lê HEAD remoto (GET /v1/sync/head), manifest (GET /v1/sync/manifest/{root}), blobs (GET /v1/sync/blob/{sha}), verifica sha, grava no .seif/ local. Remove arquivos locais previamente sincronizados ausentes do HEAD (propaga deletes remotos). Genesis = no-op.",
+      "flags": "[PAID] token, engine-url, remote, workspace-id, root, --dry-run, --prune-absent, --json, --from-inbox",
+      "sub": [
+        {
+          "name": "--prune-absent",
+          "desc": "Remove arquivos locais que não estão mais no HEAD remoto."
+        },
+        {
+          "name": "--from-inbox",
+          "desc": "Puxa a partir da inbox do workspace."
+        },
+        {
+          "name": "--json",
+          "desc": "Saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif clone",
+      "label": "seif clone",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Materializa .seif/ em destino (sobrescreve se --force).",
+      "flags": "--force",
+      "sub": [
+        {
+          "name": "--force",
+          "desc": "Sobrescreve conteúdo existente no destino."
+        }
+      ],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif sync",
+      "label": "seif sync",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Sincronização local de store (self-healing, dry-run por padrão).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote <add|list|remove|rename|get-default|set-default>",
+      "label": "seif remote <add|list|remove|rename|get-default|set-default>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Gerencia endpoints multi-remote do engine (dois stores: global ~/.seif/remotes.json e workspace .seif/remotes.json). Resolução: $SEIF_ENGINE_URL > named 'default' > primeira entrada > fallback built-in https://api.seifprotocol.com.",
+      "flags": "--global, --workspace, --json, --allow-http",
+      "sub": [
+        {
+          "name": "add | list | remove | rename",
+          "desc": "Gerencia endpoints remotos nomeados."
+        },
+        {
+          "name": "get-default | set-default",
+          "desc": "Lê ou define o remoto padrão."
+        },
+        {
+          "name": "--global",
+          "desc": "Opera no store global (~/.seif/remotes.json)."
+        },
+        {
+          "name": "--workspace",
+          "desc": "Opera no store do workspace (.seif/remotes.json)."
+        },
+        {
+          "name": "--allow-http",
+          "desc": "Permite endpoints http (não só https)."
+        }
+      ],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif distribution qualify",
+      "label": "seif distribution qualify",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Qualifica matriz explícita de artefatos multi-plataforma source-bound. Lê JSON de entrada, chama application.QualifyDistributionMatrix.",
+      "flags": "--input (JSON file, obrigatório)",
+      "sub": [
+        {
+          "name": "--input",
+          "desc": "Arquivo JSON com a matriz de distribuição a qualificar."
+        }
+      ],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif inbox disable",
+      "label": "seif inbox disable",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Remove a receptor registration",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif inbox enable",
+      "label": "seif inbox enable",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Register this workspace as an inbox receptor on a named engine",
+      "flags": "--allow-http, --engine-url, --name, --workspace-id",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif inbox list",
+      "label": "seif inbox list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List all configured receptors (merged view)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif inbox status",
+      "label": "seif inbox status",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Query the engine for pending inbound artifacts addressed to the receptor",
+      "flags": "--token, --token-file",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif link add",
+      "label": "seif link add",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Register a peer workspace (creates stub import if missing)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif link export-list",
+      "label": "seif link export-list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List configured SEIF-LINK exports",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif link import-pull",
+      "label": "seif link import-pull",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Pull a scoped, read-only export from a linked peer (SEIF-LINK phase B, §7.10)",
+      "flags": "--engine-url, --from, --json, --peer, --token, --token-file, --workspace-id",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote add",
+      "label": "seif remote add",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Add a remote",
+      "flags": "--allow-http",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote get-default",
+      "label": "seif remote get-default",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Print the resolved engine URL and its source",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote list",
+      "label": "seif remote list",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List all remotes (merged view)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote remove",
+      "label": "seif remote remove",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Remove a remote",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote rename",
+      "label": "seif remote rename",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Rename a remote",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif remote set-default",
+      "label": "seif remote set-default",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Mark a remote as the default for its scope",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:3",
+      "categoria": "cat:cli:3",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif push",
+      "to": "seif pull",
+      "label": "push <-> pull",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif remote <add|list|remove|rename|get-default|set-default>",
+      "to": "seif push",
+      "label": "remoto -> push",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

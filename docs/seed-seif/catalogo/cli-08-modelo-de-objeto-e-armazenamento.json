@@ -1,0 +1,345 @@
+{
+  "NOS": [
+    {
+      "id": "seif objectmodel <build|verify|preflight>",
+      "label": "seif objectmodel <build|verify|preflight>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Build/verify/preflight do objeto-modelo (Go-native, INV-THIN-CLIENT). Espelha entry points Python legacy (seif-dev --build-object-model, --verify-object-model, --run-pipeline). Engine permanece autoritativo para regeneração de nucleus G4 + assinatura de manifest G5.",
+      "flags": "--workspace, --shadow, --json, --force, --gates, --strict",
+      "sub": [
+        {
+          "name": "build",
+          "desc": "Constrói o objeto-modelo do workspace."
+        },
+        {
+          "name": "verify",
+          "desc": "Verifica integridade do objeto-modelo."
+        },
+        {
+          "name": "preflight",
+          "desc": "Verificações pré-voo antes de build/sync."
+        },
+        {
+          "name": "--gates",
+          "desc": "Aplica gates de qualidade durante o build."
+        },
+        {
+          "name": "--strict",
+          "desc": "Modo estrito: falha em qualquer aviso."
+        }
+      ],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif object-model <repair|gc|farm-gc>",
+      "label": "seif object-model <repair|gc|farm-gc>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Manutenção do object-store: repair scan do delta-log para corrupção (C1-C5) + quarentena revs quebrados; gc poda delta-log, drop de revs órfãos/blobs órfãos; farm-gc remove hardlink farms estais cujo owner pid morreu. FS-local, sem engine.",
+      "flags": "--verify, --history-depth, --orphaned-only",
+      "sub": [
+        {
+          "name": "repair",
+          "desc": "Scanea delta-log por corrupção e quarentena revs quebrados."
+        },
+        {
+          "name": "gc",
+          "desc": "Poda delta-log e remove revs/blobs órfãos."
+        },
+        {
+          "name": "farm-gc",
+          "desc": "Remove hardlink farms estais cujo owner pid morreu."
+        }
+      ],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif store hygiene",
+      "label": "seif store hygiene",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Retention sweeper da STORE-v2 (c277 Wave 2). Fecha IMPL-9 do memo de schema de artefato de decisão + tabela de retenção §3 do memo de layout-retention.",
+      "flags": "--apply, --keep-convert-store, --check-only, --json, --output",
+      "sub": [
+        {
+          "name": "--apply",
+          "desc": "Aplica a retenção (remove dados expirados)."
+        },
+        {
+          "name": "--check-only",
+          "desc": "Apenas relata o que seria removido, sem aplicar."
+        },
+        {
+          "name": "--json",
+          "desc": "Saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif show <workspace@<rev>[:<path>]>",
+      "label": "seif show <workspace@<rev>[:<path>]>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Emite UM blob histórico (bytes brutos para stdout) ou lista árvore reconstruída (path<TAB>hash<TAB>size). Binary blobs emitem bytes brutos. Sem envelope JSON.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif reconstruct <workspace@<rev>>",
+      "label": "seif reconstruct <workspace@<rev>>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Materializa árvore histórica como hardlink farm em .seif-object-store/reconstruct/<rev-id>-<pid>/ e imprime o caminho da farm. Hardlinks apenas, subdir por pid, FS-local.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif reflog",
+      "label": "seif reflog",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "List the workspace checkout reflog (newest first)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif store inventory",
+      "label": "seif store inventory",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Self-describe every .seif/ as JSONL (STORE-v2 Fase-0 ritual) [free]",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif store move",
+      "label": "seif store move",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Relocate module artifacts between ratified module dirs (mutates; --dry-run to preview) [free]",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif store normalize",
+      "label": "seif store normalize",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Normalize CAS-allowlisted .seif/ artifacts to current CLI writer contracts [free]",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif checkout",
+      "label": "seif checkout",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Check out a historical workspace rev into the live .seif/ (dirty-guard enforced)",
+      "flags": "--dry-run, --force",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif object-model farm-gc",
+      "label": "seif object-model farm-gc",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Remove stale hardlink farms whose owner pid is dead",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif object-model gc",
+      "label": "seif object-model gc",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Prune the delta-log (drop old revs or orphaned blobs)",
+      "flags": "--history-depth, --orphaned-only, --verify",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif object-model repair",
+      "label": "seif object-model repair",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Scan the delta-log for corruption and quarantine broken revs",
+      "flags": "--verify",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif objectmodel build",
+      "label": "seif objectmodel build",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Compute the merkle tree over .seif/ and write the shadow store",
+      "flags": "--force, --json, --shadow, --workspace",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif objectmodel preflight",
+      "label": "seif objectmodel preflight",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Run client-side write-path gates (G0, secret-scan, G1, G3)",
+      "flags": "--gates, --json, --shadow, --strict, --workspace",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif objectmodel verify",
+      "label": "seif objectmodel verify",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Re-hash the live store and compare to the shadow nucleus",
+      "flags": "--json, --shadow, --workspace",
+      "sub": [],
+      "parent": "cat:cli:8",
+      "categoria": "cat:cli:8",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif objectmodel <build|verify|preflight>",
+      "to": "seif object-model <repair|gc|farm-gc>",
+      "label": "build -> manutenção",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

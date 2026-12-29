@@ -1,0 +1,5 @@
+f8a025c328c43c4f85c0a050f8588b30cef8666236db89b1d556461603e2da22  Brainstorm-v5-selado.md
+selado em 2026-12-05
+motivo: Q1 a Q8 respondidas (decisao 97 em docs/06); nada em aberto
+regra: nao editar. Para conferir: shasum -a 256 notepad/arquivo/Brainstorm-v5-selado.md
+sucessor: nenhum

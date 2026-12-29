@@ -1,0 +1,8 @@
+---
+protocol: SEIF-PIR-v1
+module_id: product-invariant-registry
+classification: INTERNAL
+instruction: "Registro sintético de invariantes para os testes da S6b (não é o registro de nenhum projeto real)."
+integrity_hash: PENDING-seif-coherence-register
+---
+{"_amendments": [], "author": "fixture S6b", "category": "constitution", "invariants": [{"forbids_patterns": ["auto[- ]?(merge|push|publish)[^.]{0,30}(sem|without)[^.]{0,20}(aprovacao|approval)"], "id": "INV-SINTETICO-APROVACAO", "source": ["fixture"], "statement": "Nada é publicado sem aprovação humana explícita.", "status": "RATIFIED", "tier": "SECURITY", "updated_at": "2026-12-04"}, {"forbids_patterns": [], "id": "INV-SINTETICO-FONTE-UNICA", "source": ["fixture"], "statement": "Cada fato tem uma fonte de verdade.", "status": "STARTER-UNRATIFIED", "tier": "ARCHITECTURE", "updated_at": "2026-12-04"}], "tier_priority": ["CONSTITUTION", "SECURITY", "ARCHITECTURE", "DEV-DISCIPLINE"], "title": "PIR sintético"}

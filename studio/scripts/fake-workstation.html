@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Workstation falso (teste do protocolo seif.view-embed.v1)</title>
+    <style>
+      body { margin: 0; font: 13px system-ui, sans-serif; background: #0b1322; color: #e6eef9; padding: 14px; }
+      .tag { color: #fbbf24; font-size: 11px; }
+      .grid { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; margin: 10px 0; }
+      .panel { background: #12263f; border: 1px dashed #46dec9; border-radius: 6px; padding: 6px; font-size: 11px; min-height: 44px; }
+      button { background: #1b7d73; color: #fff; border: 1px solid #46dec9; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="tag">Workstation falso: só o protocolo seif.view-embed.v1, sem designer de verdade</div>
+    <h3 id="titulo">Aguardando load…</h3>
+    <div class="grid" id="painéis"></div>
+    <button id="exportar" disabled>Exportar nova versão</button>
+    <script>
+      const SCHEMA = 'seif.view-embed.v1';
+      // O Studio configura a origem dele em ?studio= só neste falso; o Workstation de verdade lê a lista do daemon.
+      const pai = new URLSearchParams(location.search).get('studio') || 'http://127.0.0.1:5180';
+      let manifesto = null;
+      window.addEventListener('message', (e) => {
+        if (e.origin !== pai || e.source !== window.parent) return;
+        const d = e.data;
+        if (!d || d.schema !== SCHEMA || d.type !== 'load') return;
+        manifesto = d.manifest;
+        document.getElementById('titulo').textContent = `${manifesto.title} (versão ${manifesto.version}, modo ${new URLSearchParams(location.search).get('embed')})`;
+        const grade = document.getElementById('painéis');
+        grade.textContent = '';
+        for (const p of manifesto.panels) {
+          const el = document.createElement('div');
+          el.className = 'panel';
+          el.style.gridColumn = 'span 8';
+          el.textContent = `${p.title || p.id} · ${p.component}`;
+          grade.appendChild(el);
+        }
+        document.getElementById('exportar').disabled = false;
+        window.parent.postMessage({ schema: SCHEMA, type: 'validation', valid: true, codes: [] }, pai);
+      });
+      document.getElementById('exportar').addEventListener('click', () => {
+        const novo = { ...manifesto, version: manifesto.version + 1, title: `${manifesto.title} (editada)` };
+        window.parent.postMessage({ schema: SCHEMA, type: 'exported', manifest: novo }, pai);
+      });
+      window.parent.postMessage({ schema: SCHEMA, type: 'ready' }, pai);
+    </script>
+  </body>
+</html>

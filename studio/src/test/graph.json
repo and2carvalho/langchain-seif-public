@@ -1,0 +1,227 @@
+{
+ "formato": "langchain-seif.project-graph.v2",
+ "nodes": [
+  {
+   "id": "lcs:exemplo/project/exemplo",
+   "kind": "project",
+   "tipo": "projeto",
+   "rotulo": "exemplo"
+  },
+  {
+   "id": "lcs:exemplo/team/atendimento",
+   "kind": "team",
+   "tipo": "equipe",
+   "rotulo": "atendimento",
+   "db_id": 1
+  },
+  {
+   "id": "lcs:exemplo/agent/atendimento:atendimento",
+   "kind": "agent",
+   "tipo": "agente",
+   "rotulo": "atendente",
+   "db_id": 1,
+   "consumer": "atendimento"
+  },
+  {
+   "id": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "kind": "objective",
+   "tipo": "objetivo",
+   "rotulo": "responder",
+   "db_id": 1,
+   "modo": "agentico"
+  },
+  {
+   "id": "lcs:exemplo/profile/atendimento",
+   "kind": "profile",
+   "tipo": "perfil",
+   "rotulo": "atendimento",
+   "db_id": 1
+  },
+  {
+   "id": "lcs:exemplo/flow/verificar",
+   "kind": "flow",
+   "tipo": "fluxo",
+   "rotulo": "verificar"
+  },
+  {
+   "id": "lcs:exemplo/toolkit/atendimento-basico",
+   "kind": "toolkit",
+   "tipo": "toolkit",
+   "rotulo": "atendimento-basico",
+   "db_id": 1
+  },
+  {
+   "id": "lcs:exemplo/source/pedidos",
+   "kind": "source",
+   "tipo": "fonte",
+   "rotulo": "pedidos",
+   "db_id": 2,
+   "tipo_fonte": "python",
+   "estado": "liberado"
+  },
+  {
+   "id": "lcs:exemplo/invariant/INV-LIBERADAS",
+   "kind": "invariant",
+   "tipo": "invariante",
+   "rotulo": "INV-LIBERADAS",
+   "db_id": 1,
+   "status": "RATIFIED"
+  },
+  {
+   "id": "lcs:exemplo/capability/verificar_saude",
+   "kind": "capability",
+   "tipo": "capacidade",
+   "rotulo": "verificar_saude",
+   "db_id": 1
+  },
+  {
+   "id": "lcs:exemplo/context/atendimento:responder",
+   "kind": "context",
+   "tipo": "contexto",
+   "rotulo": "atendimento/responder"
+  },
+  {
+   "id": "lcs:exemplo/skill/ancoragem-do-workspace",
+   "kind": "skill",
+   "tipo": "skill",
+   "rotulo": "ancoragem-do-workspace"
+  },
+  {
+   "id": "lcs:exemplo/tool/consultar_pedido",
+   "kind": "tool",
+   "tipo": "tool",
+   "rotulo": "consultar_pedido",
+   "db_id": 2,
+   "executor": "python",
+   "efeito": "read",
+   "liberacao": "liberado"
+  },
+  {
+   "id": "lcs:exemplo/tool/registrar_nota",
+   "kind": "tool",
+   "tipo": "tool",
+   "rotulo": "registrar_nota",
+   "db_id": 3,
+   "executor": "python",
+   "efeito": "write",
+   "liberacao": "liberado"
+  },
+  {
+   "id": "lcs:exemplo/tool/saude",
+   "kind": "tool",
+   "tipo": "tool",
+   "rotulo": "saude",
+   "db_id": 4,
+   "executor": "python",
+   "efeito": "read",
+   "liberacao": "liberado"
+  }
+ ],
+ "edges": [
+  {
+   "de": "lcs:exemplo/agent/atendimento:atendimento",
+   "para": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "relacao": "persegue",
+   "origin": "db:objetivo"
+  },
+  {
+   "de": "lcs:exemplo/capability/verificar_saude",
+   "para": "lcs:exemplo/tool/saude",
+   "relacao": "cumprida_por",
+   "origin": "db:ligacao_capacidade"
+  },
+  {
+   "de": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "para": "lcs:exemplo/context/atendimento:responder",
+   "relacao": "le_contexto",
+   "origin": "context/atendimento/responder/"
+  },
+  {
+   "de": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "para": "lcs:exemplo/profile/atendimento",
+   "relacao": "segue_papel",
+   "origin": "db:objetivo.perfil_papel_id"
+  },
+  {
+   "de": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "para": "lcs:exemplo/tool/consultar_pedido",
+   "relacao": "include",
+   "origin": "db:objetivo_comando"
+  },
+  {
+   "de": "lcs:exemplo/objective/atendimento:atendimento:responder",
+   "para": "lcs:exemplo/tool/registrar_nota",
+   "relacao": "include",
+   "origin": "db:objetivo_comando"
+  },
+  {
+   "de": "lcs:exemplo/profile/atendimento",
+   "para": "lcs:exemplo/flow/verificar",
+   "relacao": "ancora_por",
+   "origin": "db:perfil_papel.fluxo_id"
+  },
+  {
+   "de": "lcs:exemplo/project/exemplo",
+   "para": "lcs:exemplo/team/atendimento",
+   "relacao": "contem",
+   "origin": "db:equipe"
+  },
+  {
+   "de": "lcs:exemplo/source/pedidos",
+   "para": "lcs:exemplo/tool/consultar_pedido",
+   "relacao": "fornece",
+   "origin": "db:comando.fonte_id"
+  },
+  {
+   "de": "lcs:exemplo/source/pedidos",
+   "para": "lcs:exemplo/tool/registrar_nota",
+   "relacao": "fornece",
+   "origin": "db:comando.fonte_id"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/agent/atendimento:atendimento",
+   "relacao": "tem",
+   "origin": "db:agente_classe"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/invariant/INV-LIBERADAS",
+   "relacao": "sujeita_a",
+   "origin": "db:equipe_invariante"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/tool/consultar_pedido",
+   "relacao": "inclui",
+   "origin": "db:equipe_comando"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/tool/registrar_nota",
+   "relacao": "inclui",
+   "origin": "db:equipe_comando"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/tool/saude",
+   "relacao": "inclui",
+   "origin": "db:equipe_comando"
+  },
+  {
+   "de": "lcs:exemplo/team/atendimento",
+   "para": "lcs:exemplo/toolkit/atendimento-basico",
+   "relacao": "usa",
+   "origin": "db:equipe_toolkit"
+  },
+  {
+   "de": "lcs:exemplo/toolkit/atendimento-basico",
+   "para": "lcs:exemplo/source/pedidos",
+   "relacao": "agrupa",
+   "origin": "db:toolkit_fonte"
+  }
+ ],
+ "unknowns": [],
+ "maxNodes": 5000,
+ "truncated": false
+}

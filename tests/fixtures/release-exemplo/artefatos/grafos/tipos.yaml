@@ -1,0 +1,12 @@
+versao: 1
+tipos:
+  - nome: fluxo
+    descricao: Sequência de execução entre comandos.
+  - nome: contem
+    descricao: Relação de contenção entre comandos.
+  - nome: depende
+    descricao: Dependência entre comandos.
+  - nome: complementa
+    descricao: Complemento funcional entre comandos.
+  - nome: substitui
+    descricao: Alternativa que substitui outro comando.

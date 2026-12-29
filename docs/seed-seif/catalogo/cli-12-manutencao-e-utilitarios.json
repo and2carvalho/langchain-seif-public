@@ -1,0 +1,73 @@
+{
+  "NOS": [
+    {
+      "id": "seif update",
+      "label": "seif update",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Auto-atualização Tier 3: resolve última release do GitHub, verifica sha256, swap atômico do binário rodando. Free, sem engine, sem auth.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:12",
+      "categoria": "cat:cli:12",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif doctor",
+      "label": "seif doctor",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Doctor / diagnóstico.",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:12",
+      "categoria": "cat:cli:12",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif confirm-action <action>",
+      "label": "seif confirm-action <action>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Gate humano pré-ação para clientes de IA sem hooks (exit 0/1/2) [free, local].",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:12",
+      "categoria": "cat:cli:12",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif heal",
+      "label": "seif heal",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Self-heal workspace cycle/session/registry coherence (dry-run by default) [free, local]",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:12",
+      "categoria": "cat:cli:12",
+      "subgrupo": null,
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": []
+}

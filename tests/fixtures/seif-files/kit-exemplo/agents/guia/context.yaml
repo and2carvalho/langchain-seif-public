@@ -1,0 +1,41 @@
+layers:
+  - id: docs
+    name: Documentação
+    kind: knowledge
+    description: Ligada à fonte docs.
+    bindings:
+      - source: docs
+    appliesTo: {objectives: [], consumers: [], requiresInput: []}
+    itemFilter: null
+  - id: cliente
+    name: Perfil do cliente
+    kind: profile
+    description: Filtrada por entrada.
+    bindings: []
+    appliesTo: {objectives: [], consumers: [], requiresInput: []}
+    itemFilter: {field: cliente, input: clienteId}
+  - id: so-configuracao
+    name: Só para configurar
+    kind: knowledge
+    description: Vale só no objetivo configurar.
+    bindings: []
+    appliesTo: {objectives: [configurar], consumers: [], requiresInput: []}
+    itemFilter: null
+profiles:
+  - id: orientacao
+    name: Orientação
+    budget: {maxTokens: 4000}
+    rules:
+      - {layer: conduta, participation: auto, mode: inline, required: true, priority: 100, maxItems: 4, order: path}
+      - {layer: produto, participation: auto, mode: inline, required: true, priority: 90, maxItems: 2, order: path}
+      - {layer: docs, participation: include, mode: inline, required: false, priority: 80, maxItems: 4, order: path}
+      - {layer: catalogo, participation: auto, mode: retrieve, required: false, priority: 70, maxItems: 4, order: path}
+      - {layer: cliente, participation: auto, mode: inline, required: false, priority: 60, maxItems: 1, order: path}
+      - {layer: so-configuracao, participation: auto, mode: inline, required: false, priority: 50, maxItems: 1, order: path}
+      - {layer: interno, participation: exclude, mode: inline, required: false, priority: 40, maxItems: 4, order: path}
+  - id: configuracao
+    name: Configuração
+    budget: {maxTokens: 220}
+    rules:
+      - {layer: conduta, participation: auto, mode: inline, required: true, priority: 100, maxItems: 4, order: path}
+      - {layer: produto, participation: auto, mode: inline, required: true, priority: 90, maxItems: 4, order: path}

@@ -1,0 +1,179 @@
+{
+  "schema": "seif.view-source-type.v1",
+  "id": "langchain-seif.executions.v1",
+  "version": "1.1.0",
+  "title": "Registros de execução de um projeto langchain-seif",
+  "description": "Resumo dos registros de execução (só referências, nunca conteúdo). Só leitura.",
+  "producer": {
+    "name": "langchain-seif",
+    "adapter": "http-json"
+  },
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "response": {
+    "format": "langchain-seif.executions.v1",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "execucao_id": {
+                "type": "string"
+              },
+              "registrado_em": {
+                "type": "string"
+              },
+              "release_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "snapshot_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "policy_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observado_por": {
+                "type": "string"
+              },
+              "chamadas": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "integro": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "execucao_id",
+              "registrado_em"
+            ]
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "detail"
+            ]
+          }
+        }
+      },
+      "required": [
+        "itens",
+        "total",
+        "limit",
+        "offset",
+        "unknowns"
+      ]
+    }
+  },
+  "outputs": {
+    "list": {
+      "shape": "table",
+      "title": "Execuções",
+      "path": "itens",
+      "fields": {
+        "id": "execucao_id",
+        "label": "observado_por",
+        "time": "registrado_em"
+      },
+      "epistemic": {
+        "default": "OBSERVED"
+      }
+    },
+    "timeline": {
+      "shape": "events",
+      "title": "Linha do tempo",
+      "path": "itens",
+      "fields": {
+        "id": "execucao_id",
+        "label": "observado_por",
+        "time": "registrado_em"
+      },
+      "epistemic": {
+        "default": "OBSERVED"
+      }
+    },
+    "unknowns": {
+      "shape": "table",
+      "title": "Desconhecidos",
+      "path": "unknowns",
+      "fields": {
+        "id": "code",
+        "label": "detail"
+      },
+      "epistemic": {
+        "default": "UNKNOWN"
+      }
+    }
+  },
+  "freshness": {
+    "observed_at": {
+      "from": "resolver"
+    },
+    "max_age_seconds": 300
+  },
+  "operations": [
+    {
+      "id": "execucao.listar",
+      "label": "Execucao listar",
+      "effect": "read"
+    },
+    {
+      "id": "execucao.ler",
+      "label": "Execucao ler",
+      "effect": "read"
+    },
+    {
+      "id": "execucao.verificar",
+      "label": "Execucao verificar",
+      "effect": "read"
+    }
+  ]
+}

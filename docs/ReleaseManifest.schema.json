@@ -1,0 +1,604 @@
+{
+  "$defs": {
+    "MembroProjeto": {
+      "additionalProperties": false,
+      "description": "Âncora declarada para o diretório de um release.",
+      "properties": {
+        "caminho": {
+          "title": "Caminho",
+          "type": "string"
+        },
+        "digest_esperado": {
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "title": "Digest Esperado",
+          "type": "string"
+        },
+        "papel": {
+          "minLength": 1,
+          "title": "Papel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caminho",
+        "digest_esperado",
+        "papel"
+      ],
+      "title": "MembroProjeto",
+      "type": "object"
+    },
+    "Observabilidade": {
+      "additionalProperties": false,
+      "properties": {
+        "provedor": {
+          "default": "nenhum",
+          "enum": [
+            "nenhum",
+            "langfuse"
+          ],
+          "title": "Provedor",
+          "type": "string"
+        },
+        "projeto": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projeto"
+        },
+        "chaves_env": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Chaves Env",
+          "type": "array"
+        },
+        "registrar_conteudo": {
+          "default": false,
+          "title": "Registrar Conteudo",
+          "type": "boolean"
+        }
+      },
+      "title": "Observabilidade",
+      "type": "object"
+    },
+    "ReleaseArtefato": {
+      "additionalProperties": false,
+      "description": "Um arquivo do release (``artefatos/<caminho>``) com o sha256 do conteúdo (S9a).",
+      "properties": {
+        "caminho": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Caminho",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "tamanho": {
+          "minimum": 0,
+          "title": "Tamanho",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "caminho",
+        "sha256",
+        "tamanho"
+      ],
+      "title": "ReleaseArtefato",
+      "type": "object"
+    },
+    "ReleaseDefaultRef": {
+      "additionalProperties": false,
+      "description": "Referência fixada a um item promovido da coleção LANGCHAIN-SEIF-DEFAULTS-v1.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "skill",
+            "context_policy",
+            "tool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "collection_id": {
+          "title": "Collection Id",
+          "type": "string"
+        },
+        "collection_version": {
+          "title": "Collection Version",
+          "type": "string"
+        },
+        "collection_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Collection Digest",
+          "type": "string"
+        },
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "version_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Version Digest",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "classification": {
+          "title": "Classification",
+          "type": "string"
+        },
+        "decision_id": {
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "decision_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Decision Digest",
+          "type": "string"
+        },
+        "source_path": {
+          "title": "Source Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "collection_id",
+        "collection_version",
+        "collection_digest",
+        "digest",
+        "version_digest",
+        "license",
+        "classification",
+        "decision_id",
+        "decision_digest",
+        "source_path"
+      ],
+      "title": "ReleaseDefaultRef",
+      "type": "object"
+    },
+    "ReleaseExtensoes": {
+      "additionalProperties": false,
+      "description": "Dados de adaptadores, sempre sob o namespace do adaptador (``x-<nome>``) (S9c).\n\n``release`` e ``equipe``: namespace → valor. ``tool`` e ``consumer``: nome → namespace →\nvalor. O framework guarda sem interpretar; quem valida é o adaptador registrado.",
+      "properties": {
+        "release": {
+          "additionalProperties": true,
+          "title": "Release",
+          "type": "object"
+        },
+        "tool": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Tool",
+          "type": "object"
+        },
+        "consumer": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Consumer",
+          "type": "object"
+        },
+        "equipe": {
+          "additionalProperties": true,
+          "title": "Equipe",
+          "type": "object"
+        }
+      },
+      "title": "ReleaseExtensoes",
+      "type": "object"
+    },
+    "ReleaseFluxoRef": {
+      "additionalProperties": false,
+      "description": "Fluxo ``fluxos/<id>.yaml`` fixado por sha256.",
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "pin": {
+          "$ref": "#/$defs/ReleasePin"
+        }
+      },
+      "required": [
+        "id",
+        "pin"
+      ],
+      "title": "ReleaseFluxoRef",
+      "type": "object"
+    },
+    "ReleaseFonteRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "pin": {
+          "$ref": "#/$defs/ReleasePin"
+        }
+      },
+      "required": [
+        "id",
+        "pin"
+      ],
+      "title": "ReleaseFonteRef",
+      "type": "object"
+    },
+    "ReleaseGrafoRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "pin": {
+          "$ref": "#/$defs/ReleasePin"
+        }
+      },
+      "required": [
+        "id",
+        "pin"
+      ],
+      "title": "ReleaseGrafoRef",
+      "type": "object"
+    },
+    "ReleasePin": {
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {
+          "enum": [
+            "sha256",
+            "commit"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "valor": {
+          "title": "Valor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "valor"
+      ],
+      "title": "ReleasePin",
+      "type": "object"
+    },
+    "ReleaseSkillRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "pin": {
+          "$ref": "#/$defs/ReleasePin"
+        },
+        "fonte": {
+          "default": "pasta",
+          "enum": [
+            "pasta",
+            "langfuse"
+          ],
+          "title": "Fonte",
+          "type": "string"
+        },
+        "selecao": {
+          "$ref": "#/$defs/SelecaoSkill"
+        }
+      },
+      "required": [
+        "id",
+        "pin",
+        "selecao"
+      ],
+      "title": "ReleaseSkillRef",
+      "type": "object"
+    },
+    "ReleaseTool": {
+      "additionalProperties": false,
+      "properties": {
+        "nome": {
+          "title": "Nome",
+          "type": "string"
+        },
+        "max_chamadas": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max Chamadas",
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "maximum": 30000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "aprovacao": {
+          "enum": [
+            "humana",
+            "nenhuma"
+          ],
+          "title": "Aprovacao",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nome",
+        "max_chamadas",
+        "timeout_ms",
+        "aprovacao"
+      ],
+      "title": "ReleaseTool",
+      "type": "object"
+    },
+    "ReleaseToolkitRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "pin": {
+          "$ref": "#/$defs/ReleasePin"
+        }
+      },
+      "required": [
+        "id",
+        "pin"
+      ],
+      "title": "ReleaseToolkitRef",
+      "type": "object"
+    },
+    "RuntimeRelease": {
+      "additionalProperties": false,
+      "properties": {
+        "langchain_seif": {
+          "title": "Langchain Seif",
+          "type": "string"
+        },
+        "langchain": {
+          "title": "Langchain",
+          "type": "string"
+        },
+        "langgraph": {
+          "title": "Langgraph",
+          "type": "string"
+        },
+        "seif": {
+          "title": "Seif",
+          "type": "string"
+        },
+        "seif_cli": {
+          "default": "desconhecido",
+          "title": "Seif Cli",
+          "type": "string"
+        },
+        "seif_engine": {
+          "default": "desconhecido",
+          "title": "Seif Engine",
+          "type": "string"
+        }
+      },
+      "required": [
+        "langchain_seif",
+        "langchain",
+        "langgraph",
+        "seif"
+      ],
+      "title": "RuntimeRelease",
+      "type": "object"
+    },
+    "SelecaoSkill": {
+      "additionalProperties": false,
+      "properties": {
+        "modo": {
+          "enum": [
+            "fixo",
+            "rotulo"
+          ],
+          "title": "Modo",
+          "type": "string"
+        },
+        "versao": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Versao"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "rotulo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotulo"
+        }
+      },
+      "required": [
+        "modo"
+      ],
+      "title": "SelecaoSkill",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Versao Formato",
+      "type": "integer"
+    },
+    "digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Digest",
+      "type": "string"
+    },
+    "projeto": {
+      "title": "Projeto",
+      "type": "string"
+    },
+    "equipe": {
+      "title": "Equipe",
+      "type": "string"
+    },
+    "fontes": {
+      "items": {
+        "$ref": "#/$defs/ReleaseFonteRef"
+      },
+      "title": "Fontes",
+      "type": "array"
+    },
+    "toolkits": {
+      "items": {
+        "$ref": "#/$defs/ReleaseToolkitRef"
+      },
+      "title": "Toolkits",
+      "type": "array"
+    },
+    "policy_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Policy Digest",
+      "type": "string"
+    },
+    "adaptadores": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Adaptadores",
+      "type": "object"
+    },
+    "observabilidade": {
+      "$ref": "#/$defs/Observabilidade"
+    },
+    "ambientes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ambientes",
+      "type": "array"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/ReleaseTool"
+      },
+      "title": "Tools",
+      "type": "array"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/ReleaseSkillRef"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "grafos": {
+      "items": {
+        "$ref": "#/$defs/ReleaseGrafoRef"
+      },
+      "title": "Grafos",
+      "type": "array"
+    },
+    "fluxos": {
+      "items": {
+        "$ref": "#/$defs/ReleaseFluxoRef"
+      },
+      "title": "Fluxos",
+      "type": "array"
+    },
+    "artefatos": {
+      "items": {
+        "$ref": "#/$defs/ReleaseArtefato"
+      },
+      "title": "Artefatos",
+      "type": "array"
+    },
+    "membros": {
+      "items": {
+        "$ref": "#/$defs/MembroProjeto"
+      },
+      "title": "Membros",
+      "type": "array"
+    },
+    "defaults": {
+      "items": {
+        "$ref": "#/$defs/ReleaseDefaultRef"
+      },
+      "title": "Defaults",
+      "type": "array"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeRelease"
+    },
+    "extensoes": {
+      "$ref": "#/$defs/ReleaseExtensoes"
+    }
+  },
+  "required": [
+    "digest",
+    "projeto",
+    "equipe",
+    "policy_digest",
+    "runtime"
+  ],
+  "title": "ReleaseManifest",
+  "type": "object"
+}

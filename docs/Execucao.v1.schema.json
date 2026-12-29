@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:langchain-seif:schema:execucao.v1",
+  "title": "langchain-seif.execucao.v1",
+  "description": "Registro de execução (S14a): só referências, nunca conteúdo. `digest` cobre o registro inteiro (JCS).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "execucao_id",
+    "registrado_em",
+    "release_digest",
+    "snapshot_digest",
+    "policy_digest",
+    "tools",
+    "funcoes_revisao",
+    "trace_ref",
+    "observado_por",
+    "chamadas",
+    "resultado_digest",
+    "extensoes",
+    "digest"
+  ],
+  "properties": {
+    "formato": {
+      "const": "langchain-seif.execucao.v1"
+    },
+    "execucao_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "registrado_em": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "release_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "snapshot_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nome",
+          "contrato_digest",
+          "pin"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "contrato_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pin": {}
+        }
+      }
+    },
+    "funcoes_revisao": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trace_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "observado_por": {
+      "type": "string",
+      "pattern": "^(langchain-seif|x-[a-z0-9][a-z0-9-]{0,62})$"
+    },
+    "chamadas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "call_id",
+          "tool",
+          "estado",
+          "nivel"
+        ],
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tool": {
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "pendente",
+              "ok",
+              "falhou",
+              "desconhecido"
+            ]
+          },
+          "nivel": {
+            "enum": [
+              "chamada-aceita",
+              "iniciada",
+              "terminou",
+              "resultado-verificado"
+            ]
+          }
+        }
+      }
+    },
+    "resultado_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extensoes": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^x-[a-z0-9][a-z0-9-]{0,62}$"
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}

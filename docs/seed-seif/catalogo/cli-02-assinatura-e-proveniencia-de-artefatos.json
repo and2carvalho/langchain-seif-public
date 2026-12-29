@@ -1,0 +1,430 @@
+{
+  "NOS": [
+    {
+      "id": "seif sign <file>",
+      "label": "seif sign <file>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Lê arquivo (ou stdin -), constrói SEIF Evidence per spec §8.1, computa canonical_hash, assina hash bruto de 32 bytes com chave Ed25519 do workspace, emite frame JSON. Encoding auto (utf-8 ou base64 para binário).",
+      "flags": "--key-file, --kind, --content-type, --classification, --workspace-id, --metadata-file, --output",
+      "sub": [
+        {
+          "name": "<file> | -",
+          "desc": "Arquivo a assinar, ou '-' para ler stdin."
+        },
+        {
+          "name": "--key-file",
+          "desc": "Caminho para chave secreta Ed25519 base64 (sobrescreve $SEIF_SIGNING_KEY)."
+        },
+        {
+          "name": "--kind",
+          "desc": "Tipo do artefato: diff|commit|file|module|evidence_frame."
+        },
+        {
+          "name": "--content-type",
+          "desc": "Tipo MIME-like do conteúdo."
+        },
+        {
+          "name": "--classification",
+          "desc": "PUBLIC|INTERNAL|CONFIDENTIAL."
+        },
+        {
+          "name": "--workspace-id",
+          "desc": "ID do workspace (default: resolvido do marcador/$SEIF_WORKSPACE_ID)."
+        },
+        {
+          "name": "--metadata-file",
+          "desc": "JSON opcional com metadados (default: {})."
+        },
+        {
+          "name": "--output",
+          "desc": "Escreve frame em arquivo (default: stdout)."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif publish <file>",
+      "label": "seif publish <file>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Assina LOCALMENTE (como seif sign), registra chave pública no engine, submete frame a POST /v1/evidence, que vincula ao log de transparência e retorna URL pública de verificação + id da entrada de log.",
+      "flags": "idênticas a sign + engine token/url/workspace-id; --quiet",
+      "sub": [
+        {
+          "name": "Assinatura local",
+          "desc": "Reutiliza a lógica de seif sign para produzir o frame."
+        },
+        {
+          "name": "Registro de chave pública",
+          "desc": "Envia a chave pública ao engine para verificação posterior."
+        },
+        {
+          "name": "POST /v1/evidence",
+          "desc": "Submete frame ao engine; vincula ao log de transparência e retorna URL pública + log id."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:publish",
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif verify [frame-file|url|evidence-id]",
+      "label": "seif verify [frame-file|url|evidence-id]",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Recomputa canonical_hash, checa assinatura Ed25519 contra chave pública registrada, re-deriva evidence_id. Com --url busca prova pública do engine e verifica independentemente. --stamp verifica prova OpenTimestamps offline contra esplora.",
+      "flags": "--quiet, --url, --engine-url, --log-id, --log-url, --stamp, --stamp-source, --stamp-json, --calendar",
+      "sub": [
+        {
+          "name": "frame-file | url | evidence-id",
+          "desc": "Arquivo de frame, URL pública ou ID de evidência a verificar."
+        },
+        {
+          "name": "--url",
+          "desc": "Busca prova pública do engine e verifica independentemente."
+        },
+        {
+          "name": "--stamp",
+          "desc": "Verifica prova OpenTimestamps offline contra esplora."
+        },
+        {
+          "name": "--calendar",
+          "desc": "Calendário de transparência para carimbo."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:publish",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif stamp <file>",
+      "label": "seif stamp <file>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Deferido (Phase B). Fila submissão OpenTimestamps via endpoint /v1/ots/submit do engine — endpoint não implementado. Sai com erro não-zero propositalmente.",
+      "flags": "--json",
+      "sub": [
+        {
+          "name": "--json",
+          "desc": "Saída em JSON (quando implementado)."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:publish",
+      "paid": false,
+      "skeleton": true,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif watermark",
+      "label": "seif watermark",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Envia envelope de proveniência (input/output sha256 + parâmetros DSP) a POST /v1/watermark/envelope (§11.2). O DSP real (FFT) roda localmente (planejado); nesta wave só o cliente de wire do envelope é entregue — áudio deve ser preparado fora de banda.",
+      "flags": "[PAID] token, engine-url, workspace-id, classificação, session, parâmetros DSP",
+      "sub": [
+        {
+          "name": "Envelope de proveniência",
+          "desc": "Envia input/output sha256 e parâmetros DSP ao engine."
+        },
+        {
+          "name": "Parâmetros DSP",
+          "desc": "Símbolos, reps, duração, amplitude, biblioteca — ainda não portados localmente."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:publish",
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif autosign <run <path>|status>",
+      "label": "seif autosign <run <path>|status>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Proveniência por construção: hooks disparam seif autosign run <path> detached. Re-elegibilidade, dedup por conteúdo-hash, roundtrip sign+publish, sidecar de evidência. Deny rules built-in + config.",
+      "flags": "engine-url, token, key-file, --force",
+      "sub": [
+        {
+          "name": "run <path>",
+          "desc": "Executa assinatura automática de artefato em path (disparado por hooks)."
+        },
+        {
+          "name": "status",
+          "desc": "Consulta status de execuções de autosign."
+        },
+        {
+          "name": "Deny rules",
+          "desc": "Bloqueia internos, lockfiles, build output e binários."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif secret-scan",
+      "label": "seif secret-scan",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Escaneia VALORES secretos (pre-commit + guard de escrita de artefato).",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif artifact format <file>",
+      "label": "seif artifact format <file>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Canonicaliza envelope .seif (corpo JSON ordenado, ordem padrão de frontmatter).",
+      "flags": "--json",
+      "sub": [
+        {
+          "name": "--json",
+          "desc": "Emite saída em JSON."
+        }
+      ],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif artifact read",
+      "label": "seif artifact read",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Read a .seif artifact and output parsed frontmatter and JSON body",
+      "flags": "--json",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif autosign run",
+      "label": "seif autosign run",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Sign+publish one artifact if the autosign policy allows it",
+      "flags": "--engine-url, --force, --key-file, --token, --token-file",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif autosign status",
+      "label": "seif autosign status",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Show autosign config state + recent results",
+      "flags": "--limit",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif autosign watch",
+      "label": "seif autosign watch",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Watch the workspace and auto-publish maintained artifacts (client-agnostic)",
+      "flags": "--debounce, --engine-url",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:autosign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif canonical-hash",
+      "label": "seif canonical-hash",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Compute a SEIF-EVIDENCE-v1 canonical hash",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif embed verify",
+      "label": "seif embed verify",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Verify an embedded C2PA manifest (signature + hard binding)",
+      "flags": "",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:publish",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif watermark embed",
+      "label": "seif watermark embed",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Sign a watermark-embed envelope for a pre-watermarked audio pair",
+      "flags": "--amplitude-db, --classification, --duration-ms, --engine-url, --format, --input, --json, --library-version, --output, --reps, --session, --symbols, --token, --token-file, --workspace-id",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif watermark extract",
+      "label": "seif watermark extract",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Look up the signed envelope for a recovered watermarked audio",
+      "flags": "--amplitude-db, --classification, --duration-ms, --engine-url, --format, --json, --library-version, --recovered, --reps, --session, --symbols, --token, --token-file, --workspace-id",
+      "sub": [],
+      "parent": "cat:cli:2",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": true,
+      "skeleton": false,
+      "engine": false,
+      "local": false,
+      "super": "cli"
+    },
+    {
+      "id": "seif artifact export <item>@<digest>",
+      "label": "seif artifact export <item>@<digest>",
+      "nivel": 4,
+      "tipo": "cmd",
+      "desc": "Reconstrói, a partir do conteúdo guardado em .seif/assets/, uma versão de ativo absorvida (diretório de skill ou export de prompt) num destino novo ou vazio; verifica manifesto e blobs antes de gravar. Local.",
+      "flags": "--to, --capture, --workspace, --json",
+      "sub": [],
+      "parent": "sub:cat:cli:2:sign",
+      "categoria": "cat:cli:2",
+      "subgrupo": "sub:cat:cli:2:sign",
+      "paid": false,
+      "skeleton": false,
+      "engine": false,
+      "local": true,
+      "super": "cli"
+    }
+  ],
+  "ARISTAS": [
+    {
+      "from": "seif sign <file>",
+      "to": "seif publish <file>",
+      "label": "sign local, depois publica",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    },
+    {
+      "from": "seif publish <file>",
+      "to": "seif verify [frame-file|url|evidence-id]",
+      "label": "verifica o publicado",
+      "arrows": "to",
+      "smooth": {
+        "type": "cubic",
+        "roundness": 0.2
+      },
+      "width": 2,
+      "color": {
+        "color": "rgba(148,163,184,0.3)",
+        "highlight": "rgba(99,102,241,0.6)"
+      },
+      "dashes": false,
+      "font": {
+        "color": "#94a3b8",
+        "size": 10
+      }
+    }
+  ]
+}

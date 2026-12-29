@@ -1,0 +1,3 @@
+cli_verbos:
+  artifact_read: artifact read
+  memory_query: memory query

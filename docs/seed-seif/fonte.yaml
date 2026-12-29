@@ -1,0 +1,14 @@
+id: seif
+tipo: cli+mcp-stdio
+confianca: proprio
+comando: seif
+env_refs:
+  - SEIF_NODE
+  - PATH
+  - HOME
+# Pin do seif-cli auditado (S6d, decisão 92 P5): fora dele, o framework não promete
+# compatibilidade. A deriva aparece em `sync_catalog --report`.
+pin:
+  seif_cli_commit: b19f63f
+  engine_version: 0.8.5
+  auditado_em: '2026-12-05'
